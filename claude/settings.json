@@ -1,4 +1,5 @@
 {
+  "model": "fable",
   "hooks": {
     "Notification": [
       {
@@ -66,10 +67,14 @@
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-opus-5-5": {
-      "autoCompactWindow": 400000
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
     }
   },
   "tui": "fullscreen",
+  "switchModelsOnFlag": true,
   "autoMode": {
     "environment": [
       "$defaults",
@@ -79,6 +84,5 @@
       "Sensitive data locations (cl only): config/master.key, config/credentials/*.key, .envrc, tmp/development_secret.txt and tmp/local_secret.txt hold secrets (Rails encrypted credentials and env vars); never commit, print or send them anywhere.",
       "Sensitive remote targets (cl only): the Heroku app signum-collaboratory-demo (git remote heroku, git.heroku.com/signum-collaboratory-demo.git) is the only deploy target; treat it as production even though its name doesn't contain 'prod'."
     ]
-  },
-  "switchModelsOnFlag": true
+  }
 }

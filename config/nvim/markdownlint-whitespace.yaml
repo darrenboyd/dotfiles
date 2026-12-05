@@ -1,0 +1,8 @@
+# markdownlint-cli2 --fix config for the markdown save hook (lua/plugins/markdownlint.lua).
+# Only whitespace rules, so saving never rewrites content. Code blocks are left alone.
+config:
+  default: false
+  MD009: true   # trailing spaces (keeps a deliberate two-space hard break)
+  MD010: true   # hard tabs
+  MD012: true   # multiple consecutive blank lines
+  MD047: true   # file ends with a single newline

@@ -1,7 +1,7 @@
 -- Read and edit modes for markdown files.
 --
 -- read: rendered by render-markdown, no diagnostics, no spell, not modifiable.
--- edit: raw text, lint and spell on, modifiable.
+-- edit: raw text, lint and spell on, modifiable, wrapped at 80, whitespace fixed on save.
 --
 -- Files open in read mode (new or empty files open in edit mode). Switch with
 -- <leader>ue or :MarkdownToggle, :MarkdownRead, :MarkdownEdit. The mode is per buffer.
@@ -81,10 +81,32 @@ function M.setup()
       vim.keymap.set("n", "<leader>ue", function()
         M.toggle(buf)
       end, { buffer = buf, desc = "Toggle Markdown Read/Edit" })
+      -- Prose wraps at 80: typing past it wraps, and gqip / gwip rewraps a paragraph.
+      -- An empty formatexpr makes gq use Vim's own wrapping instead of conform.
+      vim.bo[buf].textwidth = 80
+      vim.bo[buf].formatexpr = ""
+      -- The ftplugin's fb:- / fb:* comment leaders stop list items getting a hanging
+      -- indent; without them 'formatlistpat' indents continuation lines under the text.
+      vim.bo[buf].comments = "n:>"
       -- Scheduled so it runs after LazyVim's FileType autocmd turns spell on.
       vim.schedule(function()
         M.apply(buf)
       end)
+    end,
+  })
+
+  -- Saving in edit mode fixes whitespace only: trailing spaces, tabs, extra blank lines
+  -- and the final newline (markdownlint-whitespace.yaml). <leader>cf runs the full fix.
+  vim.api.nvim_create_autocmd("BufWritePre", {
+    group = group,
+    callback = function(ev)
+      if vim.b[ev.buf].markdown_mode ~= "edit" then
+        return
+      end
+      local ok, conform = pcall(require, "conform")
+      if ok then
+        conform.format({ bufnr = ev.buf, formatters = { "markdown_whitespace" }, timeout_ms = 2000 })
+      end
     end,
   })
 

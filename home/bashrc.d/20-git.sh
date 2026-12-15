@@ -14,8 +14,22 @@ fi
 
 alias ggm="git fetch origin main:main && git switch main && git pull --rebase --prune && git branch --verbose | grep -F \"[gone]\" | awk '{print \$1}' | xargs --no-run-if-empty -n 1 git branch --delete"
 
-# https://gist.github.com/igrigorik/6666860
-alias gho="o \`git remote -v | grep git@github.com | grep fetch | head -1 | cut -f2 | cut -d' ' -f1 | sed -e's/:/\//' -e 's/git@/https:\/\//'\`"
+# Open this repo on GitHub: origin if it's a GitHub remote, else the first one that is.
+# Handles git@github.com:o/r, ssh://git@github.com/o/r and https://github.com/o/r.
+gho() {
+	local url
+	url="$(git remote get-url origin 2>/dev/null)"
+	case "$url" in
+		*github.com[:/]*) ;;
+		*) url="$(git remote -v 2>/dev/null | awk '$2 ~ /github\.com[:\/]/ {print $2; exit}')" ;;
+	esac
+	if [ -z "$url" ]; then
+		echo "gho: no GitHub remote" >&2
+		return 1
+	fi
+	url="${url#*github.com[:/]}"
+	o "https://github.com/${url%.git}"
+}
 
 # http://www.jukie.net/~bart/blog/pimping-out-git-log
 alias gl="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%an %cr)%Creset' --abbrev-commit --date=relative"

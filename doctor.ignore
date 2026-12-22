@@ -7,6 +7,7 @@ alacritty
 autostart
 BraveSoftware
 btop
+Catnip Games
 chromium
 Claude
 cosmic
@@ -25,15 +26,22 @@ heroku
 htop
 ibus
 Insync
+kdeglobals
 libreoffice
 microsoft-edge
 mimeapps.list
+mozilla
 neofetch
 ngrok
 obsidian
 opencode   # only plugin deps (package.json, bun.lock, node_modules), no config
+openrazer
 opera
+pavucontrol.ini
+pop-system-updater
+Portalarium
 pulse
+pypoetry
 qalculate
 qt5ct
 qt6ct
@@ -43,6 +51,7 @@ solaar
 sotalore
 spotify
 stripe
+unity3d
 user-dirs.locale
 user-dirs.dirs
 vivaldi
@@ -54,4 +63,3 @@ zim
 zoom
 zoom.conf
 zoomus.conf
-

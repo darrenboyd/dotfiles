@@ -44,17 +44,20 @@ This repo manages two Linux machines, `merry` and `gaffer`, each with its own ch
   `ssh gaffer 'bash -lc "mise -C ~/code/dotfiles run doctor"'` (or `ssh merry` from gaffer).
   Inspect freely, but ask before changing anything there. Leave steps that need a `sudo` password
   to Darren.
-- **Sessions and auto memory stay on one machine.** Record lasting decisions and intentional
-  differences between the machines in this file or `docs/`. Machine-specific settings go in the
-  `*.local` files.
+- **Differences between the machines** go in `mise.merry.toml` and `mise.gaffer.toml`, which add
+  `[dotfiles]` and `[bootstrap.*]` entries on top of `mise.toml`. Put anything both need in
+  `mise.toml`. Each machine picks its file with `env = ["<name>"]` in the untracked
+  `~/.config/mise/miserc.local.toml`. Private or untracked shell settings go in the `*.local` files.
+- **Sessions and auto memory stay on one machine.** Record lasting decisions in this file or
+  `docs/`.
 
 ## How it fits together
 
-- **`mise.toml` is the single source of truth.** `[dotfiles]` maps each target in `~` to a source
-  in this repo. Default mode is a symlink; `mode = "copy"` is used where a tool rewrites its own
-  file (`claude/settings.json`, `config/gh/config.yml`, `config/mise/config.toml`). For copy-mode
-  files, edits on the machine must be pulled back with `dot add --local --changed`, and edits in
-  the repo need `dot apply`.
+- **`mise.toml` (plus `mise.<machine>.toml`) is the single source of truth.** `[dotfiles]` maps
+  each target in `~` to a source in this repo. Default mode is a symlink; `mode = "copy"` is used
+  where a tool rewrites its own file (`claude/settings.json`, `config/gh/config.yml`,
+  `config/mise/config.toml`). For copy-mode files, edits on the machine must be pulled back with
+  `dot add --local --changed`, and edits in the repo need `dot apply`.
 - **Never use plain `mise dot add`**: it writes to the global config and `~/.dotfiles`. Always
   `dot add --local --source config/<app> ~/.config/<app>`.
 - **`dot add` re-sorts `[dotfiles]` alphabetically.** Keep the table sorted and only put comments

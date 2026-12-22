@@ -108,8 +108,9 @@ else
   fi
 fi
 
-# 4. No dangling symlinks at depth 1 in ~ and ~/.config.
-dangling="$(find "$HOME" "$HOME/.config" -maxdepth 1 -xtype l 2>/dev/null)"
+# 4. No dangling symlinks at depth 1 in ~ and ~/.config. Steam makes
+# ~/.steampath itself and leaves it dangling, so that one is fine.
+dangling="$(find "$HOME" "$HOME/.config" -maxdepth 1 -xtype l ! -name .steampath 2>/dev/null)"
 if [ -z "$dangling" ]; then
   pass "links: no dangling symlinks in ~ and ~/.config"
 else

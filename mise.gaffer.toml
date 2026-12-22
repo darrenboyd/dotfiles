@@ -1,0 +1,3 @@
+# Extras for gaffer (laptop, Intel graphics), loaded on top of mise.toml when
+# ~/.config/mise/miserc.local.toml has env = ["gaffer"]. Nothing yet: add
+# [bootstrap.packages] or [dotfiles] entries here.

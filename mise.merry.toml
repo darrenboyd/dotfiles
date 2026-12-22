@@ -1,0 +1,14 @@
+# Extras for merry (desktop, NVIDIA), loaded on top of mise.toml when
+# ~/.config/mise/miserc.local.toml has env = ["merry"].
+
+[bootstrap.apt.sources.openrazer]
+uris = "https://ppa.launchpadcontent.net/openrazer/stable/ubuntu/"
+suites = "noble"
+components = "main"
+key = "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x903936CAB6049E2E6C33D5D8073E051D7B2AEE37"
+fingerprint = "903936CAB6049E2E6C33D5D8073E051D7B2AEE37"
+
+[bootstrap.packages]
+"apt:openrazer-meta" = "latest"
+"apt:steam-installer" = "latest"
+"apt:system76-driver-nvidia" = "latest"

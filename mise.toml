@@ -134,6 +134,7 @@ fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 "apt:libpq-dev" = "latest"
 "apt:libssl-dev" = "latest"
 "apt:libyaml-dev" = "latest"
+"apt:openssh-server" = "latest"   # ssh between the two machines
 "apt:tree" = "latest"
 "apt:vim" = "latest"
 "apt:xsel" = "latest"             # meta (clipboard)

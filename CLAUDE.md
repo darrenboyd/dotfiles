@@ -27,6 +27,26 @@ under `home/` (shell startup) and `dotrun doctor` after adding or moving a confi
 
 - Commit and push straight to `main` (`git push origin HEAD:refs/heads/main`); no branches or PRs.
 
+## Two machines
+
+This repo manages two Linux machines, each with its own checkout at `~/code/dotfiles`; git is the
+only sync between them.
+
+- **Know which machine you're on** (`hostname -s`). `dot`, `dotrun` and `mise bootstrap` only
+  affect the machine they run on, so passing checks here say nothing about the other one.
+- **Start:** `git pull --ff-only`, then `dot status`. Before `dot apply`, pull back any edits made
+  directly to copy-mode files (`dot add --local --changed`).
+- **Finish:** run the checks, then commit and push. On the other machine: pull, `dot apply`, and
+  run the checks again. Pulled edits to symlinked files are live immediately; copy-mode files and
+  new `[dotfiles]` entries need the `dot apply`.
+- **Reaching the other machine:** run commands over `ssh` in a login shell, with the full mise
+  command because the aliases are interactive-only:
+  `ssh <host> 'bash -lc "mise -C ~/code/dotfiles run doctor"'`. Inspect freely, but ask before
+  changing anything there. Leave steps that need a `sudo` password to Darren.
+- **Sessions and auto memory stay on one machine.** Record lasting decisions and intentional
+  differences between the machines in this file or `docs/`. Machine-specific settings go in the
+  `*.local` files.
+
 ## How it fits together
 
 - **`mise.toml` is the single source of truth.** `[dotfiles]` maps each target in `~` to a source

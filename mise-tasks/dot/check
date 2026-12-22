@@ -3,7 +3,7 @@
 #
 # Read-only. Exits 1 if any check FAILs. WARN and SKIP never fail.
 # Run: dotrun dot:check   (or, before mise.toml exists: bash mise-tasks/dot/check)
-# DOT_CHECK_PROFILE=container skips machine-specific checks (flyctl, Postgres env).
+# DOT_CHECK_PROFILE=container skips machine-specific checks (Postgres env).
 #
 # Checks that depend on a later phase turn on by themselves once the repo
 # layout shows that phase is done (see the `phase_*` tests below).
@@ -43,11 +43,10 @@ trap 'rm -rf "$tmp"' EXIT
 
 # 1. Non-interactive login shell: tools and env.
 login_out="$(cd "$HOME" && "${clean_env[@]}" bash -lc '
-  for c in mise ruby node flyctl; do printf "cmd %s %s\n" "$c" "$(command -v "$c")"; done
+  for c in mise ruby node; do printf "cmd %s %s\n" "$c" "$(command -v "$c")"; done
   printf "env PGHOST %s\nenv PGDATA %s\nenv GOPATH %s\n" "${PGHOST:+set}" "${PGDATA:+set}" "${GOPATH:+set}"
 ' 2>"$tmp/login.err")"
-for c in mise ruby node flyctl; do
-  if [ "$PROFILE" = container ] && [ "$c" = flyctl ]; then skip "login: $c" "container profile"; continue; fi
+for c in mise ruby node; do
   path="$(awk -v c="$c" '$1=="cmd" && $2==c {print $3}' <<<"$login_out")"
   if [ -z "$path" ]; then
     fail "login: $c" "not found by bash -lc"

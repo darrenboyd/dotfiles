@@ -29,8 +29,8 @@ under `home/` (shell startup) and `dotrun doctor` after adding or moving a confi
 
 ## Two machines
 
-This repo manages two Linux machines, each with its own checkout at `~/code/dotfiles`; git is the
-only sync between them.
+This repo manages two Linux machines, `merry` and `gaffer`, each with its own checkout at
+`~/code/dotfiles`; git is the only sync between them.
 
 - **Know which machine you're on** (`hostname -s`). `dot`, `dotrun` and `mise bootstrap` only
   affect the machine they run on, so passing checks here say nothing about the other one.
@@ -41,8 +41,9 @@ only sync between them.
   new `[dotfiles]` entries need the `dot apply`.
 - **Reaching the other machine:** run commands over `ssh` in a login shell, with the full mise
   command because the aliases are interactive-only:
-  `ssh <host> 'bash -lc "mise -C ~/code/dotfiles run doctor"'`. Inspect freely, but ask before
-  changing anything there. Leave steps that need a `sudo` password to Darren.
+  `ssh gaffer 'bash -lc "mise -C ~/code/dotfiles run doctor"'` (or `ssh merry` from gaffer).
+  Inspect freely, but ask before changing anything there. Leave steps that need a `sudo` password
+  to Darren.
 - **Sessions and auto memory stay on one machine.** Record lasting decisions and intentional
   differences between the machines in this file or `docs/`. Machine-specific settings go in the
   `*.local` files.

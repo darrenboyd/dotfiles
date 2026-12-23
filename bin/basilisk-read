@@ -1,0 +1,236 @@
+#!/usr/bin/python3 -I
+"""Read the button, DPI and lighting profiles stored on a Razer Basilisk V3.
+
+    sudo ~/bin/basilisk-read > ~/basilisk-backup.json
+
+Prints a summary to stderr and a full backup (JSON) to stdout. It never changes
+the mouse: only the commands in READS can be sent. Needs root because only root
+can open the mouse's configuration interface.
+
+Protocol: https://github.com/geezmolycos/razerqdhid (docs/, MIT).
+"""
+import fcntl
+import glob
+import json
+import os
+import struct
+import sys
+import time
+
+VID_PID = "00001532:00000099"
+CONFIG_INTERFACE = "03"
+PROFILES = {0: "live", 1: "white", 2: "red", 3: "green", 4: "blue", 5: "cyan"}
+BUTTONS = {
+    0x01: "left", 0x02: "right", 0x03: "middle", 0x04: "side back", 0x05: "side forward",
+    0x0F: "thumb trigger", 0x34: "wheel tilt left", 0x35: "wheel tilt right",
+    0x6A: "below wheel, upper", 0x60: "below wheel, lower", 0x0E: "underneath",
+    0x09: "wheel up", 0x0A: "wheel down",
+}
+# Every command this script may send. Reads have the top bit of the low byte set.
+READS = {
+    "firmware": 0x0081, "polling": 0x008E, "button": 0x028C, "scroll_mode": 0x0294,
+    "scroll_acceleration": 0x0296, "scroll_smart_reel": 0x0297, "dpi": 0x0485,
+    "dpi_stages": 0x0486, "profile_count": 0x0580, "profile_list": 0x0581,
+    "macro_size": 0x0688, "macro_data": 0x0689, "led_effect": 0x0F82, "led_brightness": 0x0F84,
+}
+assert all(c & 0x80 for c in READS.values())
+
+BUSY, OK = 1, 2
+MODIFIERS = ["Ctrl", "Shift", "Alt", "Super", "RightCtrl", "RightShift", "RightAlt", "RightSuper"]
+KEYS = {0x28: "Enter", 0x29: "Esc", 0x2A: "Backspace", 0x2B: "Tab", 0x2C: "Space", 0x2D: "-",
+        0x2E: "=", 0x2F: "[", 0x30: "]", 0x31: "\\", 0x33: ";", 0x34: "'", 0x35: "`", 0x36: ",",
+        0x37: ".", 0x38: "/", 0x39: "CapsLock", 0x46: "PrintScreen", 0x49: "Insert", 0x4A: "Home",
+        0x4B: "PageUp", 0x4C: "Delete", 0x4D: "End", 0x4E: "PageDown", 0x4F: "Right",
+        0x50: "Left", 0x51: "Down", 0x52: "Up"}
+KEYS.update({0x04 + i: chr(ord("a") + i) for i in range(26)})
+KEYS.update({0x1E + i: d for i, d in enumerate("1234567890")})
+KEYS.update({0x3A + i: f"F{i + 1}" for i in range(12)})
+KEYS.update({0x68 + i: f"F{i + 13}" for i in range(12)})
+MOUSE = {1: "left click", 2: "right click", 3: "middle click", 4: "back", 5: "forward",
+         9: "scroll up", 10: "scroll down", 0x68: "scroll left", 0x69: "scroll right"}
+CYCLE_DPI = {1: "next DPI", 2: "previous DPI", 6: "next DPI (loops)", 7: "previous DPI (loops)"}
+CYCLE_PROFILE = {1: "next profile", 2: "previous profile", 4: "next profile (loops)",
+                 5: "previous profile (loops)"}
+
+
+class MouseError(Exception):
+    pass
+
+
+class Mouse:
+    def __init__(self, path):
+        self.fd = os.open(path, os.O_RDWR)
+
+    def feature(self, number, buf):  # 6: HIDIOCSFEATURE, 7: HIDIOCGFEATURE
+        fcntl.ioctl(self.fd, 0xC0000000 | len(buf) << 16 | ord("H") << 8 | number, buf, True)
+        return buf
+
+    def read(self, name, size, args=b""):
+        """Send one read command and return its `size` argument bytes."""
+        command = READS[name]
+        r = bytearray(90)
+        r[1], r[5], r[6], r[7] = 0x1F, size, command >> 8, command & 0xFF
+        r[8:8 + len(args)] = args
+        for b in r[2:88]:
+            r[88] ^= b
+        problem = "no answer"
+        for _ in range(3):  # start over if the Razer driver used the mouse in between
+            self.feature(6, bytearray(1) + r)
+            for wait in range(1, 11):
+                time.sleep(0.01 * wait)
+                a = self.feature(7, bytearray(91))[1:]
+                if a[6:8] != r[6:8]:
+                    problem = "another program is using the mouse"
+                    break
+                if a[0] == OK:
+                    if a[8:8 + len(args)] == args:
+                        return bytes(a[8:8 + size])
+                    problem = "answered a different question"
+                elif a[0] != BUSY:
+                    raise MouseError(f"{name} {args.hex()}: refused (status {a[0]})")
+        raise MouseError(f"{name} {args.hex()}: {problem}")
+
+
+def describe(fn):
+    """Turn a stored 7-byte button function into words."""
+    kind, v = fn[0], fn[2:2 + min(fn[1], 5)]
+    try:
+        if kind == 0x00:
+            return "nothing"
+        if kind in (0x01, 0x0B, 0x0E):
+            name = MOUSE.get(v[0], f"mouse button {v[0]:#x}")
+            return {0x01: name, 0x0B: f"double {name}", 0x0E: f"rapid {name}"}[kind]
+        if kind in (0x02, 0x0D):
+            mods = [m for i, m in enumerate(MODIFIERS) if v[0] >> i & 1]
+            keys = "+".join(mods + ([KEYS.get(v[1], f"key {v[1]:#x}")] if v[1] else []))
+            return f"key {keys}" + (" (rapid)" if kind == 0x0D else "")
+        if kind in (0x03, 0x04, 0x05, 0x0F):
+            return f"macro {int.from_bytes(v[:2], 'big'):#06x}"
+        if kind == 0x06:
+            if v[0] == 5:
+                return "hold for {} DPI".format(int.from_bytes(v[1:3], "big"))
+            return f"DPI stage {v[1]}" if v[0] == 3 else CYCLE_DPI.get(v[0], "DPI switch")
+        if kind == 0x07:
+            if v[0] == 3:
+                return f"{PROFILES.get(v[1], v[1])} profile"
+            return CYCLE_PROFILE.get(v[0], "profile switch")
+        if kind == 0x0A:
+            return f"media key {int.from_bytes(v[:2], 'big'):#06x}"
+        return {0x09: "power/sleep", 0x0C: "Hypershift (hold)", 0x12: "scroll wheel mode"}[kind]
+    except (IndexError, KeyError):
+        return f"unknown ({fn.hex()})"
+
+
+def backup(mouse):
+    """Read everything. Returns (data, problems)."""
+    problems = []
+
+    def get(name, size, args=b""):
+        try:
+            return mouse.read(name, size, args)
+        except MouseError as e:
+            problems.append(str(e))
+            return None
+
+    def text(b):
+        return None if b is None else b.hex()
+
+    firmware = mouse.read("firmware", 4)
+    count = mouse.read("profile_count", 1)[0]
+    stored = list(mouse.read("profile_list", 1 + count)[1:])
+    out = {"format": 1, "device": "Razer Basilisk V3 (1532:0099)",
+           "firmware": ".".join(map(str, firmware[:2])), "stored_profiles": stored,
+           "profiles": {}, "macros": {}}
+
+    macros = set()
+    for p in [0] + stored:
+        here = bytes([p])
+        prof = out["profiles"][str(p)] = {"name": PROFILES.get(p, str(p)), "buttons": {}}
+        for shift in (0, 1):
+            for b in BUTTONS:
+                got = get("button", 10, bytes([p, b, shift]))
+                if got is None:
+                    continue
+                fn = got[3:]
+                prof["buttons"][f"{b:02x}/{shift}"] = {
+                    "button": BUTTONS[b], "hypershift": bool(shift), "does": describe(fn),
+                    "raw": fn.hex()}
+                if fn[0] in (0x03, 0x04, 0x05, 0x0F):
+                    macros.add(fn[2:4])
+        for name, size in (("dpi", 7), ("dpi_stages", 38), ("polling", 2), ("scroll_mode", 2),
+                           ("scroll_acceleration", 2), ("scroll_smart_reel", 2)):
+            got = get(name, size, here)
+            prof[name] = text(got and got[1:])
+        for region, label in ((1, "wheel"), (4, "logo"), (10, "strip")):
+            args = here + bytes([region])
+            effect, bright = get("led_effect", 12, args), get("led_brightness", 3, args)
+            prof[f"led_{label}"] = {"effect": text(effect and effect[2:]),
+                                    "brightness": bright and bright[2]}
+
+    for m in sorted(macros):
+        size = get("macro_size", 6, m)
+        data = b""
+        total = int.from_bytes(size[2:], "big") if size else 0
+        while len(data) < total:
+            got = get("macro_data", 71, m + struct.pack(">IB", len(data), 64))
+            if got is None:
+                break
+            data += got[7:]
+        out["macros"][m.hex()] = data[:total].hex()
+    return out, problems
+
+
+def summary(data, problems):
+    say = lambda *a: print(*a, file=sys.stderr)
+    say(f"{data['device']}, firmware {data['firmware']}")
+    say("Stored profiles:", ", ".join(PROFILES.get(p, str(p)) for p in data["stored_profiles"]))
+    for key, prof in data["profiles"].items():
+        dpi = bytes.fromhex(prof["dpi"] or "")
+        say(f"\n{prof['name']} ({'what the mouse is using now' if key == '0' else 'profile ' + key})"
+            + (f", {int.from_bytes(dpi[:2], 'big')} DPI" if dpi else ""))
+        for b in prof["buttons"].values():
+            if not b["hypershift"]:
+                say(f"  {b['button']:<20} {b['does']}")
+        shifted = [b for b in prof["buttons"].values() if b["hypershift"] and b["raw"][:2] != "00"]
+        if any(b["does"].startswith("Hypershift") for b in prof["buttons"].values()):
+            say("  with Hypershift held:")
+            for b in shifted:
+                say(f"  {b['button']:<20} {b['does']}")
+    if problems:
+        say(f"\n{len(problems)} value(s) couldn't be read, so this backup is incomplete:")
+        for p in problems:
+            say("  " + p)
+
+
+def find():
+    for h in sorted(glob.glob("/sys/class/hidraw/*")):
+        try:
+            with open(f"{h}/device/uevent") as f:
+                match = VID_PID in f.read()
+            with open(f"{h}/device/../bInterfaceNumber") as f:
+                if match and f.read().strip() == CONFIG_INTERFACE:
+                    return "/dev/" + os.path.basename(h)
+        except OSError:
+            continue
+    sys.exit("basilisk-read: no Razer Basilisk V3 found")
+
+
+def main():
+    if len(sys.argv) > 1:
+        print(__doc__, file=sys.stderr)
+        sys.exit(0 if sys.argv[1] in ("-h", "--help") else 2)
+    path = find()
+    try:
+        data, problems = backup(Mouse(path))
+    except PermissionError:
+        sys.exit("basilisk-read: needs root: sudo ~/bin/basilisk-read > ~/basilisk-backup.json")
+    except MouseError as e:
+        sys.exit(f"basilisk-read: {e}")
+    summary(data, problems)
+    json.dump(data, sys.stdout, indent=1)
+    print()
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,15 @@ components = "main"
 key = "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x903936CAB6049E2E6C33D5D8073E051D7B2AEE37"
 fingerprint = "903936CAB6049E2E6C33D5D8073E051D7B2AEE37"
 
+[bootstrap.apt.sources.polychromatic]
+uris = "https://ppa.launchpadcontent.net/polychromatic/stable/ubuntu/"
+suites = "noble"
+components = "main"
+key = "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xC0D54C34D00160459588000E96B9CD7C22E2C8C5"
+fingerprint = "C0D54C34D00160459588000E96B9CD7C22E2C8C5"
+
 [bootstrap.packages]
 "apt:openrazer-meta" = "latest"
+"apt:polychromatic" = "latest"    # lighting and DPI app for the Razer mouse
 "apt:steam-installer" = "latest"
 "apt:system76-driver-nvidia" = "latest"

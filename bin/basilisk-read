@@ -107,8 +107,8 @@ def describe(fn):
         if kind in (0x03, 0x04, 0x05, 0x0F):
             return f"macro {int.from_bytes(v[:2], 'big'):#06x}"
         if kind == 0x06:
-            if v[0] == 5:
-                return "hold for {} DPI".format(int.from_bytes(v[1:3], "big"))
+            if v[0] == 5:  # the mouse can report length 1 here, so read past it
+                return "hold for {} DPI".format(int.from_bytes(fn[3:5], "big"))
             return f"DPI stage {v[1]}" if v[0] == 3 else CYCLE_DPI.get(v[0], "DPI switch")
         if kind == 0x07:
             if v[0] == 3:
@@ -177,6 +177,7 @@ def backup(mouse):
                 break
             data += got[7:]
         out["macros"][m.hex()] = data[:total].hex()
+    out["problems"] = problems
     return out, problems
 
 

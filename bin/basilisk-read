@@ -49,6 +49,7 @@ KEYS = {0x28: "Enter", 0x29: "Esc", 0x2A: "Backspace", 0x2B: "Tab", 0x2C: "Space
 KEYS.update({0x04 + i: chr(ord("a") + i) for i in range(26)})
 KEYS.update({0x1E + i: d for i, d in enumerate("1234567890")})
 KEYS.update({0x3A + i: f"F{i + 1}" for i in range(12)})
+KEYS.update({0x59 + i: f"Numpad {d}" for i, d in enumerate("1234567890")})
 KEYS.update({0x68 + i: f"F{i + 13}" for i in range(12)})
 MOUSE = {1: "left click", 2: "right click", 3: "middle click", 4: "back", 5: "forward",
          9: "scroll up", 10: "scroll down", 0x68: "scroll left", 0x69: "scroll right"}

@@ -12,16 +12,20 @@ chromium
 Claude
 cosmic
 cosmic-initial-setup-done
+cosmic-mimeapps.list
 dconf
 discord
 evince
+gfiles
 github-copilot
 google-chrome
 google-chrome-headless
 gtk-2.0
 gtk-3.0
 gtk-4.0
+harness   # holds a private key; never track
 herdr-app   # runtime sockets, nothing to track
+herdr-core
 heroku
 htop
 ibus
@@ -51,6 +55,7 @@ solaar
 sotalore
 spotify
 stripe
+systemd   # gfiles-sync units, tracked in the gfiles repo
 unity3d
 user-dirs.locale
 user-dirs.dirs

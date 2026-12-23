@@ -42,6 +42,7 @@ opencode   # only plugin deps (package.json, bun.lock, node_modules), no config
 openrazer
 opera
 pavucontrol.ini
+polychromatic
 pop-system-updater
 Portalarium
 pulse

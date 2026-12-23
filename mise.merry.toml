@@ -1,6 +1,11 @@
 # Extras for merry (desktop, NVIDIA), loaded on top of mise.toml when
 # ~/.config/mise/miserc.local.toml has env = ["merry"].
 
+[dotfiles]
+# Copy: Razer tools can rewrite it. restore_persistence brings back the last
+# lighting, DPI and polling rate when the Razer service starts.
+"~/.config/openrazer/razer.conf" = { source = "config/openrazer/razer.conf", mode = "copy" }
+
 [bootstrap.apt.sources.openrazer]
 uris = "https://ppa.launchpadcontent.net/openrazer/stable/ubuntu/"
 suites = "noble"
@@ -16,6 +21,7 @@ key = "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xC0D54C34D00160459
 fingerprint = "C0D54C34D00160459588000E96B9CD7C22E2C8C5"
 
 [bootstrap.packages]
+"apt:input-remapper" = "latest"   # button profiles for the Razer mouse
 "apt:openrazer-meta" = "latest"
 "apt:polychromatic" = "latest"    # lighting and DPI app for the Razer mouse
 "apt:steam-installer" = "latest"

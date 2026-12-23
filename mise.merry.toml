@@ -2,6 +2,8 @@
 # ~/.config/mise/miserc.local.toml has env = ["merry"].
 
 [dotfiles]
+# Mouse button presets, edited in the Input Remapper app; bin/mouse-profile starts them.
+"~/.config/input-remapper-2/presets" = { source = "config/input-remapper/presets" }
 # Copy: Razer tools can rewrite it. restore_persistence brings back the last
 # lighting, DPI and polling rate when the Razer service starts.
 "~/.config/openrazer/razer.conf" = { source = "config/openrazer/razer.conf", mode = "copy" }

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Run a game with an input-remapper preset on, and turn the preset off when it exits.
+#
+#   mouse-profile <preset> <command> [args...]
+#
+# Steam launch options:   mouse-profile lotro %command%
+# Presets are made in the Input Remapper app. The game always starts, even if
+# the preset can't. MOUSE_PROFILE_DEVICE picks a device other than the default.
+
+device="${MOUSE_PROFILE_DEVICE:-Razer Razer Basilisk V3}"
+presets="$HOME/.config/input-remapper-2/presets/$device"
+
+if [ $# -lt 2 ]; then
+  echo "usage: mouse-profile <preset> <command> [args...]" >&2
+  echo "presets:" >&2
+  for f in "$presets"/*.json; do [ -s "$f" ] && echo "  $(basename "$f" .json)" >&2; done
+  exit 2
+fi
+preset="$1"
+shift
+
+warn() {
+  echo "mouse-profile: $*" >&2
+  command -v notify-send >/dev/null && env -u LD_LIBRARY_PATH -u LD_PRELOAD timeout 5 notify-send "mouse-profile" "$*"
+}
+
+# Steam sets library paths meant for games, which can break system Python.
+remapper() {
+  env -u LD_LIBRARY_PATH -u LD_PRELOAD -u PYTHONHOME -u PYTHONPATH \
+    timeout 10 input-remapper-control --device "$device" "$@" >&2
+}
+
+if ! command -v input-remapper-control >/dev/null; then
+  warn "input-remapper isn't installed; starting without a preset"
+elif [ ! -s "$presets/$preset.json" ]; then
+  warn "no preset named '$preset'; starting without it"
+elif remapper --command start --preset "$preset"; then
+  trap 'remapper --command stop' EXIT
+else
+  warn "couldn't start preset '$preset'; starting without it"
+fi
+
+"$@"

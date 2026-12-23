@@ -1,0 +1,19 @@
+[
+    {
+        "input_combination": [
+            {
+                "type": 1,
+                "code": 56,
+                "origin_hash": "8b049de69a6750b8a60634bf0e05134c"
+            },
+            {
+                "type": 1,
+                "code": 6,
+                "origin_hash": "8b049de69a6750b8a60634bf0e05134c"
+            }
+        ],
+        "target_uinput": "keyboard",
+        "output_symbol": "m",
+        "mapping_type": "key_macro"
+    }
+]

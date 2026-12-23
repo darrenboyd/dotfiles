@@ -2,3 +2,6 @@
 Thumbs.db
 *.local
 config/gh/hosts.yml
+
+# Unnamed drafts from the Input Remapper app
+config/input-remapper/presets/**/new preset*.json

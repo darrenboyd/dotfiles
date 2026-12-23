@@ -16,12 +16,13 @@ dot apply                        # (re)create links and copies
 dotrun dot:check                 # shell regression check (startup, PATH, links, push.default)
 dotrun doctor                    # drift: undecided ~/.config entries, stray scripts, secrets; runs dot:check too
 bash mise-tasks/dot/check        # same check without mise
+dotrun kitty:install             # install kitty and its launcher; add --update for the latest
 DOT_CHECK_PROFILE=container dotrun dot:check   # skip machine-specific checks (Postgres env)
 mise -C ~/code/dotfiles x -- gitleaks dir <path> --redact   # secret scan a path
 ```
 
-Both tasks are read-only and exit 1 on any failure. Run `dotrun dot:check` after changing anything
-under `home/` (shell startup) and `dotrun doctor` after adding or moving a config.
+`dot:check` and `doctor` are read-only and exit 1 on any failure. Run `dotrun dot:check` after
+changing anything under `home/` (shell startup) and `dotrun doctor` after adding or moving a config.
 
 ## Git
 

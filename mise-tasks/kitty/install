@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#MISE description="Install kitty from upstream into ~/.local/kitty.app (--update for the latest)"
+#
+# Safe to repeat: downloads only when kitty is missing or --update is given.
+# Uses upstream's installer because Ubuntu's package is years behind.
+# https://sw.kovidgoyal.net/kitty/binary/
+
+set -euo pipefail
+
+app="$HOME/.local/kitty.app"
+bin="$HOME/.local/bin"
+apps="$HOME/.local/share/applications"
+
+case "${1:-}" in
+  ''|--update) ;;
+  *) echo "usage: kitty:install [--update]" >&2; exit 2 ;;
+esac
+
+if [ ! -x "$app/bin/kitty" ] || [ "${1:-}" = --update ]; then
+  installer="$(mktemp)"
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://sw.kovidgoyal.net/kitty/installer.sh -o "$installer"
+  sh "$installer" launch=n
+fi
+
+mkdir -p "$bin" "$apps"
+ln -sfn "$app/bin/kitty" "$bin/kitty"
+ln -sfn "$app/bin/kitten" "$bin/kitten"
+
+# Launcher entries, with absolute paths because the desktop session may not
+# have ~/.local/bin on PATH.
+for f in kitty.desktop kitty-open.desktop; do
+  sed -E -e "s#^Icon=kitty\$#Icon=$app/share/icons/hicolor/256x256/apps/kitty.png#" \
+         -e "s#^(TryExec|Exec)=kitty#\1=$app/bin/kitty#" \
+         "$app/share/applications/$f" > "$apps/$f"
+done
+
+"$app/bin/kitty" --version

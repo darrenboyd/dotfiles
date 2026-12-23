@@ -89,12 +89,6 @@ suites = "./"
 key = "https://cli-assets.heroku.com/channels/stable/apt/release.key"
 fingerprint = "EAB29D16009525636E0A6605868C56076B935C6E"
 
-[bootstrap.apt.sources.insync]
-uris = "http://apt.insync.io/ubuntu"
-components = "non-free contrib"
-key = "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xAEEB94E9C5A3B54ECFA4A66AA684470CACCAF35C"
-fingerprint = "AEEB94E9C5A3B54ECFA4A66AA684470CACCAF35C"
-
 [bootstrap.apt.sources.ngrok]
 uris = "https://ngrok-agent.s3.amazonaws.com"
 suites = "bookworm"
@@ -121,7 +115,6 @@ fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 "apt:gh" = "latest"
 "apt:google-chrome-stable" = "latest"
 "apt:heroku" = "latest"
-"apt:insync" = "latest"
 "apt:ngrok" = "latest"
 "apt:signal-desktop" = "latest"
 # Base and dev

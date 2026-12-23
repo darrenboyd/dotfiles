@@ -139,6 +139,7 @@ fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 "apt:redis" = "latest"
 "apt:ripgrep" = "latest"
 "apt:slack-desktop" = "latest"    # from Pop!_OS; zoom has no apt source, so install its .deb by hand
+"apt:system76-keyboard-configurator" = "latest"   # for the Launch keyboard, used on both machines
 "apt:tmux" = "latest"
 "apt:tree" = "latest"
 "apt:vim" = "latest"

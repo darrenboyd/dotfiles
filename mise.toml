@@ -160,4 +160,5 @@ run = [
   "[ -e ~/.psqlrc.local ] || touch ~/.psqlrc.local",
   "git -C ~/code/dotfiles config core.hooksPath githooks",
   "bash ~/code/dotfiles/mise-tasks/kitty/install",
+  "bash ~/code/dotfiles/mise-tasks/fonts/install",
 ]

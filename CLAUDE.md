@@ -17,6 +17,7 @@ dotrun dot:check                 # shell regression check (startup, PATH, links,
 dotrun doctor                    # drift: undecided ~/.config entries, stray scripts, secrets; runs dot:check too
 bash mise-tasks/dot/check        # same check without mise
 dotrun kitty:install             # install kitty and its launcher; add --update for the latest
+dotrun fonts:install             # install the Nerd Font kitty uses (pinned version and checksum)
 DOT_CHECK_PROFILE=container dotrun dot:check   # skip machine-specific checks (Postgres env)
 mise -C ~/code/dotfiles x -- gitleaks dir <path> --redact   # secret scan a path
 ```

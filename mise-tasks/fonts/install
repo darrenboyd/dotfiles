@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#MISE description="Install SauceCodePro Nerd Font, which config/kitty/kitty.conf uses"
+#
+# Safe to repeat: does nothing when the font is already there. To upgrade, set
+# version and sha256 (from the release's SHA-256.txt), delete $dest, and rerun.
+# https://github.com/ryanoasis/nerd-fonts/releases
+
+set -euo pipefail
+
+version=v3.5.1
+sha256=50ead7bb7addce27cf4b55f4fffb669b5f1899fece675fad623a2a75a478c8c7
+dest="$HOME/.local/share/fonts/SourceCodePro"
+
+if [ -e "$dest/SauceCodeProNerdFontMono-Regular.ttf" ]; then
+  echo "SauceCodePro Nerd Font: already installed"
+  exit 0
+fi
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/download/$version/SourceCodePro.tar.xz" -o "$tmp/font.tar.xz"
+echo "$sha256  $tmp/font.tar.xz" | sha256sum --check --quiet
+mkdir -p "$dest"
+tar -xJf "$tmp/font.tar.xz" -C "$dest" --no-same-owner
+if command -v fc-cache >/dev/null; then fc-cache "$dest"; fi
+echo "SauceCodePro Nerd Font: installed $version"

@@ -3,7 +3,7 @@
 #
 #   mouse-profile <preset> <command> [args...]
 #
-# Steam launch options:   mouse-profile lotro %command%
+# Steam launch options:   mouse-profile <preset> %command%
 # Presets are made in the Input Remapper app. The game always starts, even if
 # the preset can't. MOUSE_PROFILE_DEVICE picks a device other than the default.
 

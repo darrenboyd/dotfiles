@@ -35,6 +35,10 @@ READS = {
 }
 assert all(c & 0x80 for c in READS.values())
 
+# Parts of a request that its reply must repeat, where that isn't all of them: the mouse
+# answers Hypershift button reads with layer 0, and lighting effect reads with profile 0.
+ECHOED = {"button": slice(0, 2), "led_effect": slice(1, 2)}
+
 BUSY, OK = 1, 2
 MODIFIERS = ["Ctrl", "Shift", "Alt", "Super", "RightCtrl", "RightShift", "RightAlt", "RightSuper"]
 KEYS = {0x28: "Enter", 0x29: "Esc", 0x2A: "Backspace", 0x2B: "Tab", 0x2C: "Space", 0x2D: "-",
@@ -83,7 +87,8 @@ class Mouse:
                     problem = "another program is using the mouse"
                     break
                 if a[0] == OK:
-                    if a[8:8 + len(args)] == args:
+                    echoed = ECHOED.get(name, slice(None))
+                    if a[8:8 + len(args)][echoed] == args[echoed]:
                         return bytes(a[8:8 + size])
                     problem = f"reply was for {a[8:8 + len(args)].hex()}: {a[8:8 + size].hex()}"
                 elif a[0] != BUSY:

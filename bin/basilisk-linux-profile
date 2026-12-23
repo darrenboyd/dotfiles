@@ -6,7 +6,7 @@
     sudo ~/bin/basilisk-linux-profile --remove    # delete the red profile
 
 Red becomes a copy of white (which Windows uses) with the buttons in LINUX, so
-each one reaches Linux as its own key and input-remapper can map it per game.
+each one sends its own key combination, which games can bind directly.
 Safe to run again: it writes only what differs. Every write must name the red
 profile, so white can't be changed. The button underneath switches profiles.
 """
@@ -26,16 +26,17 @@ WHITE, RED = 1, 2
 
 
 def key(code):
-    return bytes([2, 2, 0, code, 0, 0, 0])
+    """Alt+Shift+key. F13 and up won't do: LOTRO under Proton can't tell them apart."""
+    return bytes([2, 2, 0x06, code, 0, 0, 0])
 
 
 # Stored button functions; everything not listed is copied from white.
 LINUX = {
     0x05: bytes([1, 1, 5, 0, 0, 0, 0]),  # side forward: forward
-    0x35: key(0x68),                     # wheel tilt right: F13
-    0x34: key(0x69),                     # wheel tilt left: F14
-    0x0F: key(0x6A),                     # thumb trigger: F15
-    0x60: key(0x6B),                     # below wheel, lower: F16
+    0x35: key(0x24),                     # wheel tilt right: Alt+Shift+7
+    0x34: key(0x25),                     # wheel tilt left: Alt+Shift+8
+    0x0F: key(0x26),                     # thumb trigger: Alt+Shift+9
+    0x60: key(0x27),                     # below wheel, lower: Alt+Shift+0
     0x0E: bytes([7, 1, 4, 0, 0, 0, 0]),  # underneath: next profile (loops)
 }
 # Every command this script may write. The first argument is always the profile.

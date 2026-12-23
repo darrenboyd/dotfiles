@@ -1,0 +1,209 @@
+#!/usr/bin/python3 -I
+"""Set up the red onboard profile of a Razer Basilisk V3 for Linux.
+
+    sudo ~/bin/basilisk-linux-profile --dry-run   # show the changes only
+    sudo ~/bin/basilisk-linux-profile             # show them, ask, then write
+    sudo ~/bin/basilisk-linux-profile --remove    # delete the red profile
+
+Red becomes a copy of white (which Windows uses) with the buttons in LINUX, so
+each one reaches Linux as its own key and input-remapper can map it per game.
+Safe to run again: it writes only what differs. Every write must name the red
+profile, so white can't be changed. The button underneath switches profiles.
+"""
+import importlib.machinery
+import importlib.util
+import os
+import sys
+import time
+
+sys.dont_write_bytecode = True  # this runs as root; leave no cache in the repo
+_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "basilisk-read")
+_loader = importlib.machinery.SourceFileLoader("basilisk_read", _path)
+br = importlib.util.module_from_spec(importlib.util.spec_from_loader("basilisk_read", _loader))
+_loader.exec_module(br)
+
+WHITE, RED = 1, 2
+
+
+def key(code):
+    return bytes([2, 2, 0, code, 0, 0, 0])
+
+
+# Stored button functions; everything not listed is copied from white.
+LINUX = {
+    0x05: bytes([1, 1, 5, 0, 0, 0, 0]),  # side forward: forward
+    0x35: key(0x68),                     # wheel tilt right: F13
+    0x34: key(0x69),                     # wheel tilt left: F14
+    0x0F: key(0x6A),                     # thumb trigger: F15
+    0x60: key(0x6B),                     # below wheel, lower: F16
+    0x0E: bytes([7, 1, 4, 0, 0, 0, 0]),  # underneath: next profile (loops)
+}
+# Every command this script may write. The first argument is always the profile.
+WRITES = {
+    "new_profile": 0x0502, "delete_profile": 0x0503, "button": 0x020C, "dpi": 0x0405,
+    "dpi_stages": 0x0406, "polling": 0x000E, "scroll_mode": 0x0214,
+    "scroll_acceleration": 0x0216, "scroll_smart_reel": 0x0217, "led_brightness": 0x0F04,
+}
+SIZES = {"dpi": 7, "dpi_stages": 38, "polling": 2, "scroll_mode": 2, "scroll_acceleration": 2,
+         "scroll_smart_reel": 2}
+LEDS = {1: "wheel light brightness", 4: "logo light brightness", 10: "strip light brightness"}
+
+
+class Mouse(br.Mouse):
+    def write(self, name, args):
+        """Send one write command for the red profile, once."""
+        command = WRITES[name]
+        if args[0] != RED:
+            raise br.MouseError(f"refusing to write {name} to profile {args[0]}")
+        r = bytearray(90)
+        r[1], r[5], r[6], r[7] = 0x1F, len(args), command >> 8, command & 0xFF
+        r[8:8 + len(args)] = args
+        for b in r[2:88]:
+            r[88] ^= b
+        self.feature(6, bytearray(1) + r)
+        for wait in range(1, 21):
+            time.sleep(0.01 * wait)
+            a = self.feature(7, bytearray(91))[1:]
+            if a[6:8] != r[6:8]:
+                return  # the Razer driver used the mouse in between; the final check decides
+            if a[0] == br.OK:
+                return
+            if a[0] != br.BUSY:
+                raise br.MouseError(f"writing {name} {args.hex()}: refused (status {a[0]})")
+        raise br.MouseError(f"writing {name} {args.hex()}: no answer")
+
+
+def stored(mouse):
+    count = mouse.read("profile_count", 1)[0]
+    return list(mouse.read("profile_list", 1 + count)[1:])
+
+
+def settings(mouse, profile):
+    """Return {(command, address): value} for one profile.
+
+    Leaves out the Hypershift layer: no button turns it on, and the mouse may not return it.
+    """
+    out = {}
+    for b in br.BUTTONS:
+        out["button", bytes([b, 0])] = mouse.read("button", 10, bytes([profile, b, 0]))[3:]
+    for name, size in SIZES.items():
+        out[name, b""] = mouse.read(name, size, bytes([profile]))[1:]
+    for region in LEDS:
+        out["led_brightness", bytes([region])] = mouse.read(
+            "led_brightness", 3, bytes([profile, region]))[2:]
+    return out
+
+
+def show(item, value):
+    if item[0] == "button":
+        return br.describe(value)
+    if item[0] == "dpi":
+        return str(int.from_bytes(value[:2], "big"))
+    return value.hex() if item[0] == "dpi_stages" else str(value[0])
+
+
+def label(item):
+    if item[0] == "button":
+        return br.BUTTONS[item[1][0]]
+    if item[0] == "led_brightness":
+        return LEDS[item[1][0]]
+    return item[0].replace("_", " ")
+
+
+def agreed(question):
+    try:
+        return input(f"\n{question} Type yes to continue: ").strip().lower() == "yes"
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+
+
+def remove(mouse, before, white):
+    if RED not in before:
+        print("There is no red profile, so there's nothing to remove.")
+        return 0
+    print("This deletes the red profile and everything stored in it. White is kept.")
+    if not agreed("Delete the red profile?"):
+        print("Nothing was changed.")
+        return 1
+    mouse.write("delete_profile", bytes([RED]))
+    if RED in stored(mouse) or settings(mouse, WHITE) != white:
+        print("The result isn't as expected. Run basilisk-read to see what is stored.")
+        return 1
+    print("Removed. White is unchanged.")
+    return 0
+
+
+def setup(mouse, before, white, dry_run):
+    want = dict(white)
+    want.update({("button", bytes([b, 0])): fn for b, fn in LINUX.items()})
+    red = settings(mouse, RED) if RED in before else {}
+    changes = [i for i in want if red.get(i) != want[i]]
+
+    print("White (Windows) stays as it is. Red (Linux) will be:")
+    for b, name in br.BUTTONS.items():
+        i = ("button", bytes([b, 0]))
+        note = "" if want[i] == white[i] else f"   (white: {show(i, white[i])})"
+        print(f"  {name:<20} {show(i, want[i])}{note}")
+    print("  DPI, scrolling and light brightness: same as white")
+    if red and changes:
+        print("\nA red profile already exists. These settings in it will be replaced:")
+        for i in changes:
+            print(f"  {label(i)}: {show(i, red[i])} -> {show(i, want[i])}")
+    if not changes:
+        print("\nRed is already set up like this. Nothing to do.")
+        return 0
+    if dry_run:
+        print("\nDry run: nothing was changed.")
+        return 0
+    if not agreed("Update the red profile?" if red else "Create the red profile?"):
+        print("Nothing was changed.")
+        return 1
+
+    try:
+        if RED not in before:
+            mouse.write("new_profile", bytes([RED]))
+            if RED not in stored(mouse):
+                raise br.MouseError("the mouse didn't create the red profile")
+        for i in changes:
+            mouse.write(i[0], bytes([RED]) + i[1] + want[i])
+        got = settings(mouse, RED)
+        wrong = [i for i in want if got[i] != want[i]]
+        white_ok = settings(mouse, WHITE) == white
+    except (br.MouseError, OSError) as e:
+        print(f"\nStopped: {e}\nRed may be incomplete. Run this again, or use --remove.")
+        return 1
+    for i in wrong:
+        print(f"  not saved: {label(i)}: wanted {show(i, want[i])}, mouse has {show(i, got[i])}")
+    if not white_ok:
+        print("White no longer matches what it was. Compare it with your backup.")
+    if wrong or not white_ok:
+        return 1
+    print("\nDone. Read back and checked: red is as shown, white is unchanged.")
+    print("Press the button underneath the mouse to switch between them.")
+    return 0
+
+
+def main():
+    args = sys.argv[1:]
+    if args not in ([], ["--dry-run"], ["--remove"]):
+        print(__doc__, file=sys.stderr)
+        sys.exit(0 if args in (["-h"], ["--help"]) else 2)
+    path = br.find()
+    try:
+        mouse = Mouse(path)
+        before = stored(mouse)
+        if WHITE not in before:
+            sys.exit("basilisk-linux-profile: the white profile is missing; nothing was changed")
+        white = settings(mouse, WHITE)
+        if args == ["--remove"]:
+            sys.exit(remove(mouse, before, white))
+        sys.exit(setup(mouse, before, white, args == ["--dry-run"]))
+    except PermissionError:
+        sys.exit("basilisk-linux-profile: needs root: sudo ~/bin/basilisk-linux-profile")
+    except (br.MouseError, OSError) as e:
+        sys.exit(f"basilisk-linux-profile: {e}")
+
+
+if __name__ == "__main__":
+    main()

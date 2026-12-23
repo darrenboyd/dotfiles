@@ -85,7 +85,7 @@ class Mouse:
                 if a[0] == OK:
                     if a[8:8 + len(args)] == args:
                         return bytes(a[8:8 + size])
-                    problem = "answered a different question"
+                    problem = f"reply was for {a[8:8 + len(args)].hex()}: {a[8:8 + size].hex()}"
                 elif a[0] != BUSY:
                     raise MouseError(f"{name} {args.hex()}: refused (status {a[0]})")
         raise MouseError(f"{name} {args.hex()}: {problem}")

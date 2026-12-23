@@ -58,7 +58,8 @@ This repo manages two Linux machines, `merry` and `gaffer`, each with its own ch
 - **`mise.toml` (plus `mise.<machine>.toml`) is the single source of truth.** `[dotfiles]` maps
   each target in `~` to a source in this repo. Default mode is a symlink; `mode = "copy"` is used
   where a tool rewrites its own file (`claude/settings.json`, `config/gh/config.yml`,
-  `config/mise/config.toml`). For copy-mode files, edits on the machine must be pulled back with
+  `config/mise/config.toml`, and the default-terminal files `config/cosmic/system_actions` and
+  `config/xdg-terminals.list`). For copy-mode files, edits on the machine must be pulled back with
   `dot add --local --changed`, and edits in the repo need `dot apply`.
 - **Never use plain `mise dot add`**: it writes to the global config and `~/.dotfiles`. Always
   `dot add --local --source config/<app> ~/.config/<app>`.

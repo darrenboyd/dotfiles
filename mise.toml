@@ -13,6 +13,8 @@
 # Copy: Claude Code and gstack rewrite this file. Pull edits back with `dot add --local --changed`.
 "~/.claude/settings.json" = { source = "claude/settings.json", mode = "copy" }
 "~/.claude/statusline-command.sh" = { source = "claude/statusline-command.sh" }
+# Copy: COSMIC Settings can rewrite it. Makes the terminal shortcut open kitty.
+"~/.config/cosmic/com.system76.CosmicSettings.Shortcuts/v1/system_actions" = { source = "config/cosmic/system_actions", mode = "copy" }
 # Env for apps started by systemd --user (the Claude desktop app); mirrors profile.d.
 "~/.config/environment.d" = { source = "config/environment.d" }
 # Copy: `gh config set` rewrites it. hosts.yml (the token) is never tracked.
@@ -23,6 +25,8 @@
 # Copy: `mise use -g` rewrites this file, and a symlink would write into the repo.
 "~/.config/mise/config.toml" = { source = "config/mise/config.toml", mode = "copy" }
 "~/.config/nvim"       = { source = "config/nvim" }
+# Copy: desktop settings can rewrite it. Makes kitty the default terminal for apps that ask.
+"~/.config/xdg-terminals.list" = { source = "config/xdg-terminals.list", mode = "copy" }
 "~/.gemrc"             = { source = "home/gemrc" }
 "~/.guard.rb"          = { source = "home/guard.rb" }
 "~/.inputrc"           = { source = "home/inputrc" }

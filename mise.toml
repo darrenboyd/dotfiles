@@ -104,6 +104,7 @@ architectures = "amd64"
 key = "https://updates.signal.org/desktop/apt/keys.asc"
 fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 
+# Not here: Slack is on demand (mise.slack.toml); Zoom has no apt source, so install its .deb by hand.
 [bootstrap.packages]
 # From the sources above
 "apt:claude-desktop" = "latest"
@@ -138,7 +139,6 @@ fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 "apt:postgresql-client" = "latest"
 "apt:redis" = "latest"
 "apt:ripgrep" = "latest"
-"apt:slack-desktop" = "latest"    # from Pop!_OS; zoom has no apt source, so install its .deb by hand
 "apt:system76-keyboard-configurator" = "latest"   # for the Launch keyboard, used on both machines
 "apt:tmux" = "latest"
 "apt:tree" = "latest"

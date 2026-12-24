@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="Install or update Slack from its own apt repository (--dry-run to preview)"
+#
+# On demand: Slack isn't part of `mise bootstrap`. Safe to repeat. Once it has
+# run, `apt upgrade` keeps Slack current. See mise.slack.toml.
+
+set -euo pipefail
+
+case "${1:-}" in
+  ''|--dry-run) ;;
+  *) echo "usage: slack:install [--dry-run]" >&2; exit 2 ;;
+esac
+
+slack() { mise -C "$HOME/code/dotfiles" -E slack bootstrap "$@"; }
+
+# Files first: a leftover slack.list would stop apt from reading any source.
+slack files apply --yes "$@"
+slack packages apply --yes "$@" apt:slack-desktop
+# `apply` leaves an installed package at its old version.
+slack packages upgrade --yes "$@" apt:slack-desktop
+
+[ -n "${1:-}" ] || dpkg-query -W slack-desktop

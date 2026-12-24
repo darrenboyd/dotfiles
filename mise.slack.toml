@@ -1,0 +1,31 @@
+# Slack, on demand only: `dotrun slack:install` loads this file with `-E slack`.
+# A normal `mise bootstrap` ignores it. Don't add "slack" to miserc.local.toml.
+# Slack's own repository, because Pop!_OS still ships the August 2023 build.
+
+[bootstrap.apt.sources.slack]
+uris = "https://packagecloud.io/slacktechnologies/slack/debian/"
+suites = "jessie"
+components = "main"
+architectures = "amd64"
+key = "https://packagecloud.io/slacktechnologies/slack/gpgkey"
+fingerprint = "DB085A08CA13B8ACB917E0F6D938EC0D038651BD"
+
+# The package's daily cron job adds its own entry for the same repository, without
+# our key. Apt then refuses to read any source ("Conflicting values set for option
+# Signed-By"), so turn that off and remove the entry if it's already there.
+[bootstrap.files."/etc/default/slack"]
+content = """
+repo_add_once="false"
+repo_reenable_on_distupgrade="false"
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+phase = "pre-packages"
+
+[bootstrap.files."/etc/apt/sources.list.d/slack.list"]
+state = "absent"
+phase = "pre-packages"
+
+[bootstrap.packages]
+"apt:slack-desktop" = "latest"

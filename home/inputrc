@@ -8,6 +8,10 @@
 
 set completion-ignore-case off
 set completion-prefix-display-length 2
+# Bash only: Ctrl-J is also the newline that programs send when piping input. Elsewhere this made
+# qalc (the COSMIC launcher's calculator) hang and use a full CPU core.
+$if Bash
 C-j: menu-complete
+$endif
 #C-k: menu-complete-backward
 

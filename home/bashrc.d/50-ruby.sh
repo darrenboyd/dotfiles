@@ -1,8 +1,8 @@
 # Inspiration from http://github.com/hashrocket/dotmatrix/blob/master/.hashrc
 
 alias rc='rails console'
-alias rg='rails generate'
-alias rd='rails destroy'
+alias rgen='rails generate'
+alias rdgen='rails destroy'
 alias rs='rails server'
 alias rdb='rails dbconsole -p'
 alias rrg='rails routes -g'

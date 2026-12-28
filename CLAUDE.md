@@ -84,7 +84,8 @@ This repo manages two Linux machines, `merry` and `gaffer`, each with its own ch
 - **Secrets:** `githooks/pre-commit` runs gitleaks on staged changes; `.gitleaks.toml` holds
   reviewed allowlist entries only. `config/gh/hosts.yml` (the gh token) is never tracked.
 - **`doctor.ignore`** lists `~/.config` entries deliberately not tracked. Every `~/.config` entry
-  must be either declared in `mise.toml` or listed there.
+  must be either declared in `mise.toml` or listed there. An optional, untracked
+  `~/.config/dotfiles/doctor.ignore` adds entries that something else on the machine manages.
 - **Trust:** mise shims (`ruby`, `node`, …) fail inside this repo until `mise trust` has run.
 
 ## Docs

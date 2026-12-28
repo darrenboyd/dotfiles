@@ -2,6 +2,8 @@
 # deliberately does not track. One per line; `#` starts a comment.
 # Add an entry only once you've decided it: app state, caches, or configs you
 # don't care to keep. `dotrun doctor` lists everything that is still undecided.
+# Doctor also reads ~/.config/dotfiles/doctor.ignore, if there is one, for configs
+# that something else on the machine manages.
 
 alacritty
 autostart
@@ -15,6 +17,7 @@ cosmic-initial-setup-done
 cosmic-mimeapps.list
 dconf
 discord
+dotfiles   # holds the machine's own doctor.ignore
 evince
 gfiles
 github-copilot

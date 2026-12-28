@@ -10,6 +10,9 @@ set -u
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IGNORE="$REPO/doctor.ignore"
+# Optional second list, same format, for configs that something else on this
+# machine manages. Never tracked here.
+LOCAL_IGNORE="$HOME/.config/dotfiles/doctor.ignore"
 MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
 findings=0
 
@@ -17,7 +20,7 @@ section() { printf '\n== %s\n' "$1"; }
 finding() { printf '  %s\n' "$1"; [ -n "${2:-}" ] && printf '      → %s\n' "$2"; findings=$((findings + 1)); }
 ok() { printf '  ok: %s\n' "$1"; }
 
-ignored() { [ -f "$IGNORE" ] && grep -vE '^\s*(#|$)' "$IGNORE" | sed 's/\s*#.*//' | grep -qxF "$1"; }
+ignored() { cat "$IGNORE" "$LOCAL_IGNORE" 2>/dev/null | grep -vE '^\s*(#|$)' | sed 's/\s*#.*//' | grep -qxF "$1"; }
 
 status_json="$("$MISE" -C "$REPO" dot status --json 2>/dev/null)"
 if [ -z "$status_json" ]; then
@@ -39,7 +42,7 @@ while read -r path; do
   name="$(basename "$path")"
   grep -qE "^$path(/|$)" <<<"$declared" && continue
   ignored "$name" && continue
-  [ $n -eq 0 ] && printf '  adopt: dot add --local --source config/<name> ~/.config/<name>\n  ignore: echo <name> >> %s\n' "$IGNORE"
+  [ $n -eq 0 ] && printf '  adopt: dot add --local --source config/<name> ~/.config/<name>\n  ignore: echo <name> >> %s\n  ignore, managed elsewhere: list it in %s\n' "$IGNORE" "$LOCAL_IGNORE"
   finding "$name"
   n=$((n + 1))
 done < <(find "$HOME/.config" -mindepth 1 -maxdepth 1 | sort)

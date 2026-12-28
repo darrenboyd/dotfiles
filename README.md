@@ -1,5 +1,8 @@
 Just my current dotfiles... exciting, eh?
 
+How I like to work, on any development machine: shell, editor, git, terminal, and the tools I use
+everywhere. Setup for particular machines and their hardware lives elsewhere.
+
 ## New machine
 
 ```bash
@@ -12,9 +15,6 @@ packages in `mise.toml`, links the dotfiles, installs the global tools, and runs
 `bootstrap` task. `--force-dotfiles` replaces the distro's stock `~/.bashrc` (a fresh
 user always has one). On a machine you've already customized, run it without that flag
 and deal with each conflict it lists. Open a new terminal afterwards.
-
-For merry or gaffer, add `-E merry --save-env` (or `-E gaffer --save-env`) to include that
-machine's extras from `mise.<name>.toml` and remember the choice.
 
 ## Day to day
 

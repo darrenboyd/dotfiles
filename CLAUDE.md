@@ -30,34 +30,40 @@ changing anything under `home/` (shell startup) and `dotrun doctor` after adding
 
 - Commit and push straight to `main` (`git push origin HEAD:refs/heads/main`); no branches or PRs.
 
-## Two machines
+## What belongs here
 
-This repo manages two Linux machines, `merry` and `gaffer`, each with its own checkout at
-`~/code/dotfiles`; git is the only sync between them.
+How Darren likes to work, on any development machine. The test: would it belong on a laptop from
+an employer?
 
-- **Know which machine you're on** (`hostname -s`). `dot`, `dotrun` and `mise bootstrap` only
-  affect the machine they run on, so passing checks here say nothing about the other one.
+- **No:** hardware-specific setup, games, home network settings, and personal machines' names or
+  extras. Those are managed outside this repo.
+- This repo is public and comes first on a new machine, so it can't depend on another repo.
+- Something wanted on some machines but not all can be an on-demand install, like
+  `dotrun slack:install`.
+- Settings for one machine go in the untracked `*.local` files.
+
+## Several machines
+
+Each machine has its own checkout at `~/code/dotfiles`; git is the only sync between them.
+
+- `dot`, `dotrun` and `mise bootstrap` only affect the machine they run on, so passing checks
+  here say nothing about the others. Check which one you're on with `hostname -s`.
 - **Start:** `git pull --ff-only`, then `dot status`. Before `dot apply`, pull back any edits made
   directly to copy-mode files (`dot add --local --changed`).
-- **Finish:** run the checks, then commit and push. On the other machine: pull, `dot apply`, and
+- **Finish:** run the checks, then commit and push. On each other machine: pull, `dot apply`, and
   run the checks again. Pulled edits to symlinked files are live immediately; copy-mode files and
   new `[dotfiles]` entries need the `dot apply`.
-- **Reaching the other machine:** run commands over `ssh` in a login shell, with the full mise
-  command because the aliases are interactive-only:
-  `ssh gaffer 'bash -lc "mise -C ~/code/dotfiles run doctor"'` (or `ssh merry` from gaffer).
-  Inspect freely, but ask before changing anything there. Leave steps that need a `sudo` password
-  to Darren.
-- **Differences between the machines** go in `mise.merry.toml` and `mise.gaffer.toml`, which add
-  `[dotfiles]` and `[bootstrap.*]` entries on top of `mise.toml`. Put anything both need in
-  `mise.toml`. Each machine picks its file with `env = ["<name>"]` in the untracked
-  `~/.config/mise/miserc.local.toml`. Private or untracked shell settings go in the `*.local` files.
+- **Over `ssh`:** use a login shell and the full mise command, because the aliases are
+  interactive-only: `ssh <host> 'bash -lc "mise -C ~/code/dotfiles run doctor"'`. Inspect freely,
+  but ask before changing anything on another machine.
+- Leave steps that need a `sudo` password to Darren.
 - **Sessions and auto memory stay on one machine.** Record lasting decisions in this file or
   `docs/`.
 
 ## How it fits together
 
-- **`mise.toml` (plus `mise.<machine>.toml`) is the single source of truth.** `[dotfiles]` maps
-  each target in `~` to a source in this repo. Default mode is a symlink; `mode = "copy"` is used
+- **`mise.toml` is the single source of truth.** `[dotfiles]` maps each target in `~` to a source
+  in this repo. Default mode is a symlink; `mode = "copy"` is used
   where a tool rewrites its own file (`claude/settings.json`, `config/gh/config.yml`,
   `config/mise/config.toml`, and the default-terminal files `config/cosmic/system_actions` and
   `config/xdg-terminals.list`). For copy-mode files, edits on the machine must be pulled back with

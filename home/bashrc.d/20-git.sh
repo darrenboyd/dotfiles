@@ -12,6 +12,21 @@ if ! declare -F __git_complete >/dev/null; then
 	__git_complete() { :; }
 fi
 
+# The repo's main branch: whatever origin calls its default, else main, else master.
+git_main_branch() {
+	local branch default
+	default="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
+	for branch in ${default#origin/} main master; do
+		if git show-ref --verify --quiet "refs/heads/$branch" ||
+			git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+			echo "$branch"
+			return
+		fi
+	done
+	echo "git_main_branch: no main or master branch here" >&2
+	return 1
+}
+
 alias ggm="git fetch origin main:main && git switch main && git pull --rebase --prune && git branch --verbose | grep -F \"[gone]\" | awk '{print \$1}' | xargs --no-run-if-empty -n 1 git branch --delete"
 
 # Open this repo on GitHub: origin if it's a GitHub remote, else the first one that is.
@@ -35,7 +50,7 @@ gho() {
 alias gl="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%an %cr)%Creset' --abbrev-commit --date=relative"
 alias glp='gl -p'
 alias glb='gl --branches'
-alias glm="gl master..."
+alias glm='gl "$(git_main_branch)..."'
 
 alias gbump='git commit -am"Bumping version"'
 
@@ -68,7 +83,7 @@ __git_complete gca _git_add
 alias gco="git checkout"
 __git_complete gco _git_checkout
 alias gcop="git checkout -p"
-alias gcm="git checkout master"
+alias gcm='git checkout "$(git_main_branch)"'
 
 alias gpo='git push --set-upstream origin `current_git_branch`'
 alias grc='git rebase --continue'
@@ -80,14 +95,14 @@ __git_complete gsc _git_branch
 alias gs='git switch'
 __git_complete gs _git_branch
 alias gbu='git branch -v --no-merged'
-alias gbum='git branch -v --no-merged master'
+alias gbum='git branch -v --no-merged "$(git_main_branch)"'
 
 alias gbr='git branch -v -r'
 alias gbru='git branch -v -r --no-merged'
-alias gbrum='git branch -v -r --no-merged master'
+alias gbrum='git branch -v -r --no-merged "$(git_main_branch)"'
 alias gba='git branch -v -a'
 alias gbau='git branch -v -a --no-merged'
-alias gbaum='git branch -v -a --no-merged master'
+alias gbaum='git branch -v -a --no-merged "$(git_main_branch)"'
 
 alias gbdm='git branch --merged | grep -v "*" | xargs -n 1 git branch -d'
 

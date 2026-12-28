@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Print a short reminder of how mise tracks versions, and the commands to check and change them.
+cat <<'HELP'
+HOW MISE TRACKS VERSIONS
+
+  Wanted     ~/.config/mise/config.toml, a copy of config/mise/config.toml in
+             dotfiles. A project's own mise.toml wins inside that folder.
+  Installed  ~/.local/share/mise/installs/, one folder per version, so several
+             can sit side by side.
+  Precision  "18.3" never moves, "18" follows the newest 18.x, and "latest"
+             follows everything.
+
+CHECK
+
+  mise ls                        installed versions, and which file asked for each
+  mise outdated                  updates within what you asked for
+  mise outdated --bump           newer versions of everything, ignoring exact versions
+  mise ls-remote postgres        every version available
+  mise latest postgres@18        the newest 18.x
+
+CHANGE
+
+  mise use -g postgres@18.7      install it and update the global list
+  mise upgrade                   update within what you asked for; exact versions stay
+  mise upgrade --bump <tool>     move a tool to its newest version, even a major one
+                                 (not for Postgres: see docs/POSTGRES in dotfiles)
+  mise install                   install anything listed but missing
+
+SHARE A GLOBAL CHANGE
+
+  Here:             mise -C ~/code/dotfiles dot add --local --changed
+                    then commit and push dotfiles
+  Other machines:   pull dotfiles, then
+                    dot apply
+                    mise install
+
+UPDATE MISE ITSELF
+
+  mise --version                 the version you have, and whether a newer one is out
+  mise self-update
+HELP

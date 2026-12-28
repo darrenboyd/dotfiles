@@ -40,7 +40,6 @@ alias glm="gl master..."
 alias gbump='git commit -am"Bumping version"'
 
 alias gst='git status'
-alias gs='git status'
 
 alias gd='git diff --color-words'
 __git_complete gd _git_diff
@@ -55,9 +54,6 @@ alias dh='git diff HEAD'
 __git_complete d _git_diff
 __git_complete ds _git_diff
 __git_complete dh _git_diff
-
-alias gdm='git diff | mate'
-alias gdcm='git diff --cached | mate'
 
 alias ga='git add'
 alias gaa='git add -A'
@@ -84,7 +80,6 @@ __git_complete gsc _git_branch
 alias gs='git switch'
 __git_complete gs _git_branch
 alias gbu='git branch -v --no-merged'
-alias gbu='git branch -v --no-merged'
 alias gbum='git branch -v --no-merged master'
 
 alias gbr='git branch -v -r'
@@ -97,27 +92,6 @@ alias gbaum='git branch -v -a --no-merged master'
 alias gbdm='git branch --merged | grep -v "*" | xargs -n 1 git branch -d'
 
 alias grpo='git remote prune origin'
-
-alias gitx='gitx --all'
-
-ggc() {
-	set -- $(du -ks)
-	before=$1
-	git reflog expire --expire=1.minute refs/heads/master && git fsck --unreachable && git prune && git gc
-	set -- $(du -ks)
-	after=$1
-	echo "Cleaned up $((before - after)) kb."
-}
-
-grb() {
-	if [ -n "$1" ]; then
-		git push origin HEAD:refs/heads/$1
-		git fetch origin &&
-			git checkout -b $1 --track origin/$1
-	else
-		git branch --set-upstream $(current_git_branch) origin/$(current_git_branch)
-	fi
-}
 
 git_mode() {
 	# https://github.com/hashrocket/dotmatrix/commit/d888bfee55ca430ba109e011d8b0958e810f799a

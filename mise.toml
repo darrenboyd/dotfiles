@@ -39,7 +39,6 @@
 "~/.rails-console-rc"   = { source = "home/rails-console-rc" }
 "~/.rails-console-rc.d" = { source = "home/rails-console-rc.d" }
 "~/.railsrc"           = { source = "home/railsrc" }
-"~/.xsessionrc"        = { source = "home/xsessionrc" }
 # Scripts, on PATH via profile.d/90-path.sh.
 "~/bin"                = { source = "bin" }
 

@@ -3,6 +3,10 @@ alias reload='source ~/.bash_profile && echo "Reloaded ~/.bash_profile"'
 alias l='ls -lh'
 alias ll='ls -lha'
 alias lrt='ls -lhrt'
+alias la='ls -A'
+
+# Notify when a long command finishes: sleep 10; alert
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
 alias ..='cd ..'
 alias cd..='cd ..'
@@ -20,9 +24,6 @@ alias nvp='kitty --detach --title "NVIM ${PWD##*/}" nvim --listen ./.nvim-server
 function nvo() { nvim --server ./.nvim-server --remote "$@"; }
 
 alias lc='wc -l'
-
-
-alias ed='emacs --geometry 120x48 &'
 
 alias json-pretty='python -m json.tool'
 

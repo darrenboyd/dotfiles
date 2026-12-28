@@ -8,16 +8,8 @@ case $- in
       *) return;;
 esac
 
-# don't put duplicate lines or lines starting with space in the history.
-# See bash(1) for more options
-HISTCONTROL=ignoreboth
-
-# append to the history file, don't overwrite it
-shopt -s histappend
-
-# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
-HISTSIZE=1000
-HISTFILESIZE=2000
+# History settings are in ~/.bashrc.d/15-history.sh. Don't set HISTFILESIZE here first:
+# bash cuts the history file to that length as soon as it's assigned.
 
 # check the window size after each command and, if necessary,
 # update the values of LINES and COLUMNS.

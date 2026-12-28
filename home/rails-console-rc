@@ -7,7 +7,7 @@ def detect_rails_root
 end
 
 if detect_rails_root
-  DETECTED_RAILS_ROOT = detect_rails_root
+  DETECTED_RAILS_ROOT ||= detect_rails_root
 end
 
-require_rb_files_from(File.join(ENV['HOME'], '.railsrc.d'))
+require_rb_files_from(File.join(ENV['HOME'], '.rails-console-rc.d'))

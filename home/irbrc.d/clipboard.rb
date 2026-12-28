@@ -11,11 +11,13 @@ when /darwin/
 
 when /linux/
   def copy(str)
-    IO.popen('xclip -i', 'w') { |f| f << str.to_s }
+    command = ENV['WAYLAND_DISPLAY'] ? 'wl-copy' : 'xsel --clipboard --input'
+    IO.popen(command, 'w') { |f| f << str.to_s }
+    str.to_s # return what we actually copied
   end
 
   def paste
-    `xclip -o`
+    ENV['WAYLAND_DISPLAY'] ? `wl-paste --no-newline` : `xsel --clipboard --output`
   end
 end
 

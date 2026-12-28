@@ -96,14 +96,6 @@ components = "main"
 key = "https://ngrok-agent.s3.amazonaws.com/ngrok.asc"
 fingerprint = "F0271FCF712CF2E39901F1A30E61D3BBAAEE37FE"
 
-[bootstrap.apt.sources.signal]
-uris = "https://updates.signal.org/desktop/apt"
-suites = "xenial"
-components = "main"
-architectures = "amd64"
-key = "https://updates.signal.org/desktop/apt/keys.asc"
-fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
-
 # Not here: Slack is on demand (mise.slack.toml); Zoom has no apt source, so install its .deb by hand.
 [bootstrap.packages]
 # From the sources above
@@ -117,7 +109,6 @@ fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 "apt:google-chrome-stable" = "latest"
 "apt:heroku" = "latest"
 "apt:ngrok" = "latest"
-"apt:signal-desktop" = "latest"
 # Base and dev
 "apt:bind9-dnsutils" = "latest"   # dig, for bin/dns
 "apt:btop" = "latest"
@@ -135,11 +126,9 @@ fingerprint = "DBA36B5181D0C816F630E889D980A17457F6FB06"
 "apt:libvips-tools" = "latest"
 "apt:libyaml-dev" = "latest"
 "apt:mediainfo" = "latest"
-"apt:openssh-server" = "latest"   # ssh into this machine
 "apt:postgresql-client" = "latest"
 "apt:redis" = "latest"
 "apt:ripgrep" = "latest"
-"apt:system76-keyboard-configurator" = "latest"   # for the Launch keyboard
 "apt:tmux" = "latest"
 "apt:tree" = "latest"
 "apt:vim" = "latest"

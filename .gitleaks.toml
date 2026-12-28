@@ -5,4 +5,4 @@ useDefault = true
 # Add exceptions only after you've looked at the finding yourself, e.g.:
 # [[allowlists]]
 # description = "Reviewed false positive"
-# paths = ['''archive/osx''']
+# paths = ['''path/to/file''']

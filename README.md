@@ -26,22 +26,3 @@ and deal with each conflict it lists. Open a new terminal afterwards.
 `dot` and `dotrun` are aliases for `mise -C ~/code/dotfiles dot|run`. The design and how
 the repo got this shape: [docs/designs/dotfiles-modernization.md](docs/designs/dotfiles-modernization.md).
 How mise actually behaves here: [docs/mise-notes.md](docs/mise-notes.md).
-
-## OSX Notes
-
-Make it possible to 'quit' finder.
-
-
-    $ defaults write com.apple.finder QuitMenuItem YES
-
-Even when Finder is running, don't display files on 'Desktop'.
-
-    $ defaults write com.apple.finder CreateDesktop -bool false
-
-After both or either of those...
-
-    $ killall Finder
-
-Install Slate:
-
-* https://github.com/mattr-/slate

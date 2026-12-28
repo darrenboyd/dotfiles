@@ -74,7 +74,7 @@ Each machine has its own checkout at `~/code/dotfiles`; git is the only sync bet
   directly above the entry they describe (no group headers).
 - **Repo layout:** `home/` → files in `~`, `config/` → `~/.config/*`, `claude/` → `~/.claude/*`,
   `bin/` → `~/bin` (the whole directory is one link; every script needs a shebang and `+x`,
-  which doctor enforces). `archive/` holds retired configs and is not deployed.
+  which doctor enforces).
 - **Shell startup order:** `~/.bash_profile` sources `~/.profile.d/*.sh` (env and PATH, every
   login shell; `90-path.sh` runs last so `~/bin` and `~/.local/bin` lead PATH), then
   `~/.profile.local`, then `~/.bashrc`, which returns early for non-interactive shells and then

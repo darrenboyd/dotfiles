@@ -4,6 +4,7 @@
 bun = "latest"
 hugo = "0.163.0"
 lua = "5.4.7"
+mailpit = "1.35.1"
 neovim = "0.12.5"
 node = "22.13.0"
 poetry = "1.8.3"

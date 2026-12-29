@@ -10,9 +10,6 @@
 "~/.bash_profile"   = { source = "home/bash_profile" }
 "~/.bashrc"         = { source = "home/bashrc" }
 "~/.bashrc.d"       = { source = "home/bashrc.d" }
-# Copy: Claude Code and gstack rewrite this file. Pull edits back with `dot add --local --changed`.
-"~/.claude/settings.json" = { source = "claude/settings.json", mode = "copy" }
-"~/.claude/statusline-command.sh" = { source = "claude/statusline-command.sh" }
 # Copy: COSMIC Settings can rewrite it. Makes the terminal shortcut open kitty.
 "~/.config/cosmic/com.system76.CosmicSettings.Shortcuts/v1/system_actions" = { source = "config/cosmic/system_actions", mode = "copy" }
 # Env for apps started by systemd --user (the Claude desktop app); mirrors profile.d.

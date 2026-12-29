@@ -63,16 +63,16 @@ Each machine has its own checkout at `~/code/dotfiles`; git is the only sync bet
 ## How it fits together
 
 - **`mise.toml` is the single source of truth.** `[dotfiles]` maps each target in `~` to a source
-  in this repo. Default mode is a symlink; `mode = "copy"` is used
-  where a tool rewrites its own file (`claude/settings.json`, `config/gh/config.yml`,
-  `config/mise/config.toml`, and the default-terminal files `config/cosmic/system_actions` and
-  `config/xdg-terminals.list`). For copy-mode files, edits on the machine must be pulled back with
-  `dot add --local --changed`, and edits in the repo need `dot apply`.
+  in this repo. Default mode is a symlink; `mode = "copy"` is used where a tool
+  rewrites its own file (`config/gh/config.yml`, `config/mise/config.toml`, and the
+  default-terminal files `config/cosmic/system_actions` and `config/xdg-terminals.list`). For
+  copy-mode files, edits on the machine must be pulled back with `dot add --local --changed`, and
+  edits in the repo need `dot apply`.
 - **Never use plain `mise dot add`**: it writes to the global config and `~/.dotfiles`. Always
   `dot add --local --source config/<app> ~/.config/<app>`.
 - **`dot add` re-sorts `[dotfiles]` alphabetically.** Keep the table sorted and only put comments
   directly above the entry they describe (no group headers).
-- **Repo layout:** `home/` → files in `~`, `config/` → `~/.config/*`, `claude/` → `~/.claude/*`,
+- **Repo layout:** `home/` → files in `~`, `config/` → `~/.config/*`,
   `bin/` → `~/bin` (the whole directory is one link; every script needs a shebang and `+x`,
   which doctor enforces).
 - **Shell startup order:** `~/.bash_profile` sources `~/.profile.d/*.sh` (env and PATH, every

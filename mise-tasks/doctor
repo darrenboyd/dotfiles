@@ -73,8 +73,7 @@ done < <(find "$HOME" "$HOME/.config" -maxdepth 1 -xtype l ! -name .steampath 2>
 # 5. Machine AI configs that exist but aren't tracked.
 section "AI tool configs"
 n=0
-for f in "$HOME/.claude/settings.json" "$HOME/.claude/statusline-command.sh" \
-         "$HOME/.config/Cursor/User/settings.json" "$HOME/.config/Code/User/settings.json"; do
+for f in "$HOME/.config/Cursor/User/settings.json" "$HOME/.config/Code/User/settings.json"; do
   [ -e "$f" ] || continue
   grep -qxF "$f" <<<"$declared" && continue
   ignored "${f#"$HOME"/}" && continue
@@ -92,7 +91,7 @@ else
   ok "pre-commit hook active (core.hooksPath=githooks)"
 fi
 dirs=()
-for d in claude config/gh config/opencode config/mise; do [ -e "$REPO/$d" ] && dirs+=("$REPO/$d"); done
+for d in config/gh config/opencode config/mise; do [ -e "$REPO/$d" ] && dirs+=("$REPO/$d"); done
 for d in "${dirs[@]}"; do
   if ! "$MISE" -C "$REPO" x -- gitleaks dir "$d" --redact --no-banner --config "$REPO/.gitleaks.toml" >/dev/null 2>&1; then
     finding "gitleaks flags ${d#"$REPO"/}" "mise -C $REPO x -- gitleaks dir $d --redact (look yourself; allowlist in .gitleaks.toml only if it's a false positive)"

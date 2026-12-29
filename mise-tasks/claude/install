@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Install the Claude Code CLI with Anthropic's native installer"
+#
+# Safe to repeat: downloads only when ~/.local/bin/claude is missing. The CLI
+# then updates itself; `claude update` does it right away.
+# https://code.claude.com/docs/en/setup
+
+set -euo pipefail
+
+claude="$HOME/.local/bin/claude"
+
+if [ ! -x "$claude" ]; then
+  installer="$(mktemp)"
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://claude.ai/install.sh -o "$installer"
+  bash "$installer"
+fi
+
+"$claude" --version

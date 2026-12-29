@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Install Herdr (herdr-app and hc) with its official installer"
+#
+# Safe to repeat: downloads only when herdr-app or hc is missing. After that
+# the app keeps itself and hc up to date; `hc update` updates hc alone.
+# https://github.com/herdrdev/herdr-core
+
+set -euo pipefail
+
+bin="$HOME/.local/bin"
+
+if [ ! -x "$bin/herdr-app" ] || [ ! -x "$bin/hc" ]; then
+  installer="$(mktemp)"
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://releases.herdr.dev/app/install.sh -o "$installer"
+  sh "$installer"
+fi
+
+"$bin/herdr-app" --version
+"$bin/hc" --version

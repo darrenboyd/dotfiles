@@ -17,6 +17,7 @@ dotrun dot:check                 # shell regression check (startup, PATH, links,
 dotrun doctor                    # drift: undecided ~/.config entries, stray scripts, secrets; runs dot:check too
 bash mise-tasks/dot/check        # same check without mise
 dotrun claude:install            # install the Claude Code CLI if missing; it updates itself
+dotrun herdr:install             # install Herdr (herdr-app and hc) if missing; the app updates both
 dotrun kitty:install             # install kitty and its launcher; add --update for the latest
 dotrun fonts:install             # install the Nerd Font kitty uses (pinned version and checksum)
 dotrun slack:install             # install or update Slack, on demand only (not in bootstrap); needs sudo

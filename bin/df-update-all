@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Update everything on this machine that isn't pinned: apt, Flatpak, mise and its tools, kitty, AWS CLI.
+# A failed step doesn't stop the rest. Ends with the pinned versions that have fallen behind.
+#   df-update-all [-y]     -y answers yes to apt and Flatpak
+
+set -uo pipefail
+
+yes=()
+case "${1:-}" in
+  '') ;;
+  -y|--yes) yes=(-y) ;;
+  *) echo "usage: df-update-all [-y]" >&2; exit 2 ;;
+esac
+
+REPO="$HOME/code/dotfiles"
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+failed=()
+
+step() {
+  local name="$1"
+  shift
+  printf '\n== %s\n' "$name"
+  "$@" || failed+=("$name")
+}
+
+update_apt() { sudo apt update && sudo apt full-upgrade "${yes[@]}"; }
+
+update_kitty() {
+  local have latest
+  have="$("$HOME/.local/kitty.app/bin/kitty" --version | awk '{print $2}')"
+  latest="$(curl -fsSL --max-time 15 https://sw.kovidgoyal.net/kitty/current-version.txt)" || return
+  if [ "$have" = "$latest" ]; then
+    echo "kitty $have is the newest."
+  else
+    bash "$REPO/mise-tasks/kitty/install" --update && echo "Restart kitty to use $latest."
+  fi
+}
+
+step "apt" update_apt
+if command -v flatpak >/dev/null; then step "Flatpak" flatpak update "${yes[@]}"; fi
+step "mise" "$MISE" self-update --yes
+# From ~, so only the global tools move, not a project's.
+step "mise tools" "$MISE" -C "$HOME" upgrade
+if [ -x "$HOME/.local/kitty.app/bin/kitty" ]; then step "kitty" update_kitty; fi
+if [ -d "$HOME/.local/aws-cli" ]; then step "AWS CLI" "$REPO/bin/aws-cli-update"; fi
+
+echo
+"$REPO/bin/df-outdated" --pinned
+[ -e /var/run/reboot-required ] && printf '\nRestart the computer to finish the updates.\n'
+
+if [ ${#failed[@]} -gt 0 ]; then
+  printf '\nFailed: %s\n' "$(IFS=,; echo "${failed[*]}" | sed 's/,/, /g')" >&2
+  exit 1
+fi

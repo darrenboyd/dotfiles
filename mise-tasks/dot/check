@@ -2,7 +2,7 @@
 #MISE description="Regression check: shell startup, links, dotfiles state, git push.default"
 #
 # Read-only. Exits 1 if any check FAILs. WARN and SKIP never fail.
-# Run: dotrun dot:check   (or, before mise.toml exists: bash mise-tasks/dot/check)
+# Run: df-mise-run dot:check   (or, before mise.toml exists: bash mise-tasks/dot/check)
 # DOT_CHECK_PROFILE=container skips machine-specific checks (Postgres env).
 #
 # Checks that depend on a later phase turn on by themselves once the repo
@@ -72,7 +72,7 @@ fi
 # 2. Interactive login shell: functions, alias, prompt, no stderr.
 # shellcheck disable=SC2016
 # Output lines are tagged, because /etc/bash.bashrc may print its own text first.
-int_out="$(interactive 'echo "FUNCS $(type -t switch meta man | tr "\n" " ")"; echo "CMDS $(type -t dns first_of myip pathsplit show_table | tr "\n" " ")"; alias ll >/dev/null 2>&1 && echo ALIAS_LL; alias dot >/dev/null 2>&1 && echo ALIAS_DOT; [ -n "$PS1" ] && echo PS1_SET' "$tmp/int.err")"
+int_out="$(interactive 'echo "FUNCS $(type -t switch meta man | tr "\n" " ")"; echo "CMDS $(type -t dns first_of myip pathsplit show_table df-mise-dot df-mise-run | tr "\n" " ")"; alias ll >/dev/null 2>&1 && echo ALIAS_LL; [ -n "$PS1" ] && echo PS1_SET' "$tmp/int.err")"
 funcs="$(sed -n 's/^FUNCS //p' <<<"$int_out" | xargs)"
 if [ "$funcs" = "function function function" ]; then
   pass "interactive: functions switch meta man"
@@ -80,12 +80,11 @@ else
   fail "interactive: functions" "expected 3 functions, got: '${funcs}'"
 fi
 cmds="$(sed -n 's/^CMDS //p' <<<"$int_out" | xargs)"
-if [ "$cmds" = "file file file file file" ]; then
-  pass "interactive: bin scripts dns first_of myip pathsplit show_table"
+if [ "$cmds" = "file file file file file file file" ]; then
+  pass "interactive: bin scripts dns first_of myip pathsplit show_table df-mise-dot df-mise-run"
 else
-  fail "interactive: bin scripts" "expected 5 files on PATH, got: '${cmds}'"
+  fail "interactive: bin scripts" "expected 7 files on PATH, got: '${cmds}'"
 fi
-if grep -qx ALIAS_DOT <<<"$int_out"; then pass "interactive: alias dot"; else fail "interactive: alias dot" "not defined"; fi
 if grep -qx ALIAS_LL <<<"$int_out"; then pass "interactive: alias ll"; else fail "interactive: alias ll" "not defined"; fi
 if grep -qx PS1_SET <<<"$int_out"; then pass "interactive: PS1 set"; else fail "interactive: PS1" "empty"; fi
 if [ -s "$tmp/int.err" ]; then

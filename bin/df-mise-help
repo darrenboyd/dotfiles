@@ -13,6 +13,7 @@ HOW MISE TRACKS VERSIONS
 CHECK
 
   mise ls                        installed versions, and which file asked for each
+  df-outdated                    everything on this machine, pinned versions included
   mise outdated                  updates within what you asked for
   mise outdated --bump           newer versions of everything, ignoring exact versions
   mise ls-remote postgres        every version available
@@ -28,10 +29,10 @@ CHANGE
 
 SHARE A GLOBAL CHANGE
 
-  Here:             mise -C ~/code/dotfiles dot add --local --changed
+  Here:             df-mise-dot add --local --changed
                     then commit and push dotfiles
   Other machines:   pull dotfiles, then
-                    dot apply
+                    df-mise-dot apply
                     mise install
 
 UPDATE MISE ITSELF

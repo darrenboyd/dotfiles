@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Run one of the dotfiles repo's tasks from any directory. With no task, choose from a list.
+exec "$(command -v mise || echo "$HOME/.local/bin/mise")" -C "$HOME/code/dotfiles" run "$@"

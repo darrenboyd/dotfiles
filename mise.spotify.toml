@@ -1,4 +1,4 @@
-# Spotify, on demand only: `dotrun spotify:install` loads this file with `-E spotify`.
+# Spotify, on demand only: `df-mise-run spotify:install` loads this file with `-E spotify`.
 # A normal `mise bootstrap` ignores it. Don't add "spotify" to miserc.local.toml.
 
 # Spotify replaces its signing key about once a year; this one expires 2027-02-14.

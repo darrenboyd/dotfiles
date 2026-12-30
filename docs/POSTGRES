@@ -53,7 +53,7 @@ Keep both majors installed until it's done.
     -b "$(mise where postgres@18)/bin" -B "$(mise where postgres@19)/bin" \
     -d 18 -D 19
   ln -sfn ~/.local/share/postgres/19 ~/.pgdata
-  mise use -g postgres@19.x                      # then: dot add --local --changed (copy-mode file)
+  mise use -g postgres@19.x                      # then: df-mise-dot add --local --changed (copy-mode file)
   pgstart
 
 Remove the 18 dir and `mise uninstall postgres@18` once 19 checks out.

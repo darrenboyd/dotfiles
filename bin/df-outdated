@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Show what can be updated on this machine, and which pinned versions have fallen behind.
+# Changes nothing and needs no sudo. df-update-all does the updates.
+#   df-outdated [--pinned]     --pinned shows only the pinned versions
+
+set -uo pipefail
+
+case "${1:-}" in
+  ''|--pinned) ;;
+  *) echo "usage: df-outdated [--pinned]" >&2; exit 2 ;;
+esac
+
+REPO="$HOME/code/dotfiles"
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+fetch() { curl -fsSL --max-time 15 "$@"; }
+unknown() { echo "  couldn't check"; }
+
+# Each check prints one line per update, and nothing when up to date.
+
+check_apt() {
+  local out
+  # What `apt full-upgrade` would do, from the lists the last `apt update` fetched.
+  out="$(apt-get -s -o Debug::NoLocking=true dist-upgrade 2>/dev/null)" || { unknown; return; }
+  awk '$1 == "Inst" {
+    old = ($3 ~ /^\[/) ? substr($3, 2, length($3) - 2) : "new"
+    new = ($3 ~ /^\[/) ? $4 : $3
+    sub(/^\(/, "", new)
+    printf "  %-32s %s -> %s\n", $2, old, new
+  }' <<<"$out"
+}
+
+check_flatpak() {
+  command -v flatpak >/dev/null || return
+  local out
+  out="$(timeout 60 flatpak remote-ls --updates --columns=application,version 2>/dev/null)" || { unknown; return; }
+  awk -F'\t' '$1 != "" { printf "  %-32s %s\n", $1, $2 }' <<<"$out" | sort -u
+}
+
+check_mise() {
+  local out
+  out="$("$MISE" version --json 2>/dev/null)" || { unknown; return; }
+  jq -r '(.version | split(" ")[0]) as $have
+    | select(.latest != null and .latest != $have) | "  mise  \($have) -> \(.latest)"' <<<"$out"
+}
+
+check_tools() {
+  local out
+  out="$("$MISE" -C "$HOME" outdated --json 2>/dev/null)" || { unknown; return; }
+  jq -r '.[] | "\(.name)\t\(.current)\t\(.latest)"' <<<"$out" |
+    awk -F'\t' '{ printf "  %-12s %s -> %s\n", $1, $2, $3 }'
+}
+
+check_kitty() {
+  local kitty="$HOME/.local/kitty.app/bin/kitty" have latest
+  [ -x "$kitty" ] || return
+  have="$("$kitty" --version | awk '{print $2}')"
+  latest="$(fetch https://sw.kovidgoyal.net/kitty/current-version.txt)" || { unknown; return; }
+  [ "$have" = "$latest" ] || echo "  kitty  $have -> $latest"
+}
+
+check_aws() {
+  local aws="$HOME/.local/bin/aws" have latest
+  [ -x "$aws" ] && [ -d "$HOME/.local/aws-cli" ] || return
+  have="$("$aws" --version | sed 's|^aws-cli/\([^ ]*\).*|\1|')"
+  latest="$(fetch https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst | grep -m1 -xE '[0-9]+\.[0-9]+\.[0-9]+')"
+  [ -n "$latest" ] || { unknown; return; }
+  [ "$have" = "$latest" ] || echo "  aws  $have -> $latest"
+}
+
+# Versions fixed in the global mise config, and the font fixed in its install task.
+check_pinned() {
+  local out name have latest major series
+  if out="$("$MISE" -C "$HOME" outdated --bump --json 2>/dev/null)"; then
+    while IFS=$'\t' read -r name have latest; do
+      major="${have%%.*}"
+      series="$("$MISE" latest "$name@$major" 2>/dev/null)"
+      if [ "${latest%%.*}" = "$major" ]; then series=""
+      elif [ -z "$series" ] || [ "$series" = "$have" ]; then series="newest $major.x already"
+      else series="newest $major.x is $series"; fi
+      printf '  %-12s %-10s newest is %-10s %s\n' "$name" "$have" "$latest" "$series"
+    done < <(jq -r '.[] | select(.bump != null) | "\(.name)\t\(.current)\t\(.bump)"' <<<"$out")
+  else
+    unknown
+  fi
+  have="$(sed -n 's/^version=//p' "$REPO/mise-tasks/fonts/install")"
+  latest="$(fetch -o /dev/null -w '%{url_effective}' https://github.com/ryanoasis/nerd-fonts/releases/latest)"
+  latest="${latest##*/}"
+  if [ -z "$latest" ]; then echo "  kitty font   couldn't check"
+  elif [ "$have" != "$latest" ]; then printf '  %-12s %-10s newest is %s\n' "kitty font" "$have" "$latest"; fi
+}
+
+section() {
+  local count
+  if [ -s "$tmp/$1" ]; then
+    count="$(grep -vc "couldn't check" "$tmp/$1")"
+    if [ "$count" -gt 0 ]; then echo "$2: $count"; else echo "$2"; fi
+    sed 's/[[:space:]]*$//' "$tmp/$1"
+  else
+    echo "$2: up to date"
+  fi
+}
+
+checks=(pinned)
+[ "${1:-}" = --pinned ] || checks+=(apt flatpak mise tools kitty aws)
+for c in "${checks[@]}"; do "check_$c" >"$tmp/$c" 2>/dev/null & done
+wait
+
+if [ "${1:-}" != --pinned ]; then
+  echo "CAN BE UPDATED (df-update-all)"
+  echo
+  hours=$((($(date +%s) - $(stat -c %Y /var/lib/apt/lists)) / 3600))
+  if [ "$hours" -ge 48 ]; then age="$((hours / 24)) days"; else age="$hours hours"; fi
+  section apt "apt (package lists are $age old; \`sudo apt update\` refreshes them)"
+  section flatpak Flatpak
+  cat "$tmp/mise" "$tmp/tools" >"$tmp/all_mise"
+  section all_mise "mise and its tools"
+  cat "$tmp/kitty" "$tmp/aws" >"$tmp/other"
+  section other "Other"
+  echo
+fi
+
+echo "PINNED (df-update-all leaves these alone; df-mise-help says how to move them)"
+echo
+section pinned "Behind the newest release"
+
+if [ "${1:-}" != --pinned ]; then
+  echo
+  echo "NOT CHECKED"
+  echo
+  echo "  Claude Code and Herdr update themselves."
+  if dpkg-query -W zoom >/dev/null 2>&1; then
+    echo "  Zoom $(dpkg-query -W -f '${Version}' zoom) has no apt source: https://zoom.us/download"
+  fi
+fi

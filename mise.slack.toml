@@ -1,4 +1,4 @@
-# Slack, on demand only: `dotrun slack:install` loads this file with `-E slack`.
+# Slack, on demand only: `df-mise-run slack:install` loads this file with `-E slack`.
 # A normal `mise bootstrap` ignores it. Don't add "slack" to miserc.local.toml.
 # Slack's own repository, because Pop!_OS still ships the August 2023 build.
 

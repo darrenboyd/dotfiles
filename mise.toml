@@ -1,9 +1,9 @@
 # The whole machine: dotfiles now; bootstrap joins in phase 3.
 # Repo config is read only after `mise trust`, and only from this directory or
-# with `mise -C ~/code/dotfiles` (the `dot` / `dotrun` aliases).
+# with `mise -C ~/code/dotfiles` (`df-mise-dot` / `df-mise-run`).
 # See docs/designs/dotfiles-modernization.md and docs/mise-notes.md.
 #
-# `dot add` rewrites [dotfiles] in sorted order, so keep it sorted and put any
+# `df-mise-dot add` rewrites [dotfiles] in sorted order, so keep it sorted and put any
 # comment directly above the entry it explains (comments travel with the key).
 
 [dotfiles]
@@ -137,7 +137,7 @@ fingerprint = "F0271FCF712CF2E39901F1A30E61D3BBAAEE37FE"
 description = "Machine-local setup the declarative parts can't express"
 run = [
   # `bootstrap --from` trusts the repo only for its own run; keep it trusted so
-  # `dot`, `dotrun` and mise shims work inside ~/code/dotfiles afterwards.
+  # `df-mise-dot`, `df-mise-run` and mise shims work inside ~/code/dotfiles afterwards.
   # On a fresh box mise isn't on PATH yet; the installer puts it in ~/.local/bin.
   "\"$(command -v mise || echo ~/.local/bin/mise)\" trust --quiet ~/code/dotfiles",
   "[ -e ~/.psqlrc.local ] || touch ~/.psqlrc.local",

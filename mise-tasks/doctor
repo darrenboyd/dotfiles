@@ -2,7 +2,7 @@
 #MISE description="Find drift between this repo and the machine: undeclared configs, stray scripts, secrets"
 #
 # Read-only. Exits 1 when anything is undecided or broken, 0 when clean.
-# Run: dotrun doctor
+# Run: df-mise-run doctor
 # Each finding prints the next command to run. Decide each one: adopt it, add
 # it to doctor.ignore, or delete it.
 
@@ -33,7 +33,7 @@ declared="$(jq -r '.files[].target, (.edits // [])[].path' <<<"$status_json" | s
 section "Declared dotfiles not applied"
 missing="$(jq -r '.files[] | select(.state != "applied") | "\(.target) (\(.state))"' <<<"$status_json")"
 if [ -z "$missing" ]; then ok "all $(jq '.files | length' <<<"$status_json") entries applied"
-else while read -r m; do finding "$m" "dot apply"; done <<<"$missing"; fi
+else while read -r m; do finding "$m" "df-mise-dot apply"; done <<<"$missing"; fi
 
 # 2. ~/.config entries that are neither declared nor ignored.
 section "Undecided ~/.config entries"
@@ -42,7 +42,7 @@ while read -r path; do
   name="$(basename "$path")"
   grep -qE "^$path(/|$)" <<<"$declared" && continue
   ignored "$name" && continue
-  [ $n -eq 0 ] && printf '  adopt: dot add --local --source config/<name> ~/.config/<name>\n  ignore: echo <name> >> %s\n  ignore, managed elsewhere: list it in %s\n' "$IGNORE" "$LOCAL_IGNORE"
+  [ $n -eq 0 ] && printf '  adopt: df-mise-dot add --local --source config/<name> ~/.config/<name>\n  ignore: echo <name> >> %s\n  ignore, managed elsewhere: list it in %s\n' "$IGNORE" "$LOCAL_IGNORE"
   finding "$name"
   n=$((n + 1))
 done < <(find "$HOME/.config" -mindepth 1 -maxdepth 1 | sort)
@@ -51,7 +51,7 @@ done < <(find "$HOME/.config" -mindepth 1 -maxdepth 1 | sort)
 # 3. Scripts: ~/bin is the repo's bin/, every script is runnable.
 section "Scripts"
 if [ "$(readlink -f "$HOME/bin")" != "$REPO/bin" ]; then
-  finding "~/bin is not a link to $REPO/bin" "dot apply"
+  finding "~/bin is not a link to $REPO/bin" "df-mise-dot apply"
 else
   ok "~/bin -> $REPO/bin"
 fi
@@ -78,7 +78,7 @@ for f in "$HOME/.config/Cursor/User/settings.json" "$HOME/.config/Code/User/sett
   grep -qxF "$f" <<<"$declared" && continue
   ignored "${f#"$HOME"/}" && continue
   short="~/${f#"$HOME"/}"
-  finding "untracked: $short" "dot add --local --source <path> $short, or echo ${f#"$HOME"/} >> $IGNORE"
+  finding "untracked: $short" "df-mise-dot add --local --source <path> $short, or echo ${f#"$HOME"/} >> $IGNORE"
   n=$((n + 1))
 done
 [ $n -eq 0 ] && ok "tracked AI configs all declared"
@@ -105,7 +105,7 @@ if out="$(bash "$REPO/mise-tasks/dot/check" 2>&1)"; then
   ok "all checks passed"
 else
   grep -E '^FAIL' <<<"$out" | while read -r line; do printf '  %s\n' "$line"; done
-  finding "dot:check failed" "dotrun dot:check"
+  finding "dot:check failed" "df-mise-run dot:check"
 fi
 
 echo

@@ -7,20 +7,20 @@ Probed 2026-11-06 with `mise 2026.11.2 linux-x64 (2026-11-05)` and `gitleaks 8.3
 | Behavior | Result |
 |---|---|
 | Repo config is read only after trust | `mise -C <repo> trust` once per machine; `--from` bootstraps trust for its own run |
-| `dot add --local --source config/nvim ~/.config/nvim` (run from any cwd, with `-C <repo>`) | Moves the dir into the repo, writes `"~/.config/nvim" = { source = "config/nvim" }` to the repo `mise.toml` (relative), symlinks it back |
+| `df-mise-dot add --local --source config/nvim ~/.config/nvim` (run from any cwd, with `-C <repo>`) | Moves the dir into the repo, writes `"~/.config/nvim" = { source = "config/nvim" }` to the repo `mise.toml` (relative), symlinks it back |
 | Plain `mise dot add` | Defaults to the **global** config, and `dotfiles.root` defaults to `~/.dotfiles`. Don't use it in this repo |
 | Symlink mode (default) | `ln -sf <repo>/<source> <target>` |
-| Copy mode, edit-back | `dot add --local <target>` copies the live file back to its source; `dot add --local --changed` does it for every changed copy-mode entry |
+| Copy mode, edit-back | `df-mise-dot add --local <target>` copies the live file back to its source; `df-mise-dot add --local --changed` does it for every changed copy-mode entry |
 | Apply onto an existing **real file** | Refuses the **whole apply** ("refusing to overwrite existing files (use --force)", exit 1); nothing else is applied either |
 | Apply onto a **dangling symlink** | Replaced silently, no `--force` needed |
 | `--force` | Overwrites real files. **No backup is kept**, so back up first (phase 1 step 4) |
 | Re-apply with everything correct | "all files are applied", no-op |
-| `dot status --missing` | Exit 0 when all applied, exit 1 when any entry is missing |
-| `dot status --json` | `{"files":[…],"edits":[…],"history":…}`; each file has `target`, `source`, `mode`, `state` (`applied`, `missing`, …), `origin.config`. Doctor reads the declared set from `.files[].target` and `.edits[].path` |
+| `df-mise-dot status --missing` | Exit 0 when all applied, exit 1 when any entry is missing |
+| `df-mise-dot status --json` | `{"files":[…],"edits":[…],"history":…}`; each file has `target`, `source`, `mode`, `state` (`applied`, `missing`, …), `origin.config`. Doctor reads the declared set from `.files[].target` and `.edits[].path` |
 
 **Trust before anything else.** Once a repo-root `mise.toml` exists, every mise shim (`python3`, `ruby`, `node`, …) run from inside the repo fails with "Config files in ~/code/dotfiles/mise.toml are not trusted" until `mise trust` runs. Found in phase 1, 2026-11-06.
 
-**`dot add` re-sorts `[dotfiles]`.** Writing an entry rewrites the table in alphabetical key order. A comment stays attached to the key directly below it, so group headers end up labeling the wrong lines. Keep the table sorted and use only per-entry comments. Found in phase 4, 2026-11-06.
+**`df-mise-dot add` re-sorts `[dotfiles]`.** Writing an entry rewrites the table in alphabetical key order. A comment stays attached to the key directly below it, so group headers end up labeling the wrong lines. Keep the table sorted and use only per-entry comments. Found in phase 4, 2026-11-06.
 
 ## Partial-file edits
 
@@ -50,7 +50,7 @@ Probed 2026-11-06 with `mise 2026.11.2 linux-x64 (2026-11-05)` and `gitleaks 8.3
 | Finding | Fix in this repo |
 |---|---|
 | A new user always has the distro's stock `~/.bashrc` (from `/etc/skel`), so `bootstrap --from` refuses the whole dotfiles step | README uses `--force-dotfiles`, for fresh machines only |
-| `--from` trusts the repo only for its own run; afterwards `dot`/`dotrun` and mise shims inside the repo fail | `bootstrap` task runs `mise trust ~/code/dotfiles` |
+| `--from` trusts the repo only for its own run; afterwards `df-mise-dot`/`df-mise-run` and mise shims inside the repo fail | `bootstrap` task runs `mise trust ~/code/dotfiles` |
 | `mise` isn't on the bootstrap task's PATH on a fresh box (exit 127) | the task calls `$(command -v mise \|\| echo ~/.local/bin/mise)` |
 | apt sources have no part of their own: they're applied inside `packages`, so `--skip packages` skips sources too, and `packages apply --dry-run` doesn't fetch keys | the test applied the sources (plus `jq`) for real, then ran `apt-get install --simulate` on all 29 packages: 713 to install, exit 0 |
 | `architectures` is a string (`"amd64"`), not a list | fixed |

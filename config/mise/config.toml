@@ -1,6 +1,7 @@
 # Global tools, deployed (copied) to ~/.config/mise/config.toml by mise.toml.
 # Moved here from the old asdf-style ~/.tool-versions on 2026-11-06.
 [tools]
+"aqua:pvolok/dekit" = "0.12.1"
 bun = "latest"
 hugo = "0.163.0"
 lua = "5.4.7"

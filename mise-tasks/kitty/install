@@ -27,6 +27,11 @@ mkdir -p "$bin" "$apps"
 ln -sfn "$app/bin/kitty" "$bin/kitty"
 ln -sfn "$app/bin/kitten" "$bin/kitten"
 
+# Lets shells reached over SSH from another kitty find the xterm-kitty terminal
+# definition; only programs started by kitty itself look inside kitty.app.
+mkdir -p "$HOME/.terminfo/x"
+ln -sfn "$app/share/terminfo/x/xterm-kitty" "$HOME/.terminfo/x/xterm-kitty"
+
 # Launcher entries, with absolute paths because the desktop session may not
 # have ~/.local/bin on PATH.
 for f in kitty.desktop kitty-open.desktop; do

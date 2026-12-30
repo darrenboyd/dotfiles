@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#MISE description="Install or update Spotify from its own apt repository (--dry-run to preview)"
+#
+# On demand: Spotify isn't part of `mise bootstrap`. Safe to repeat. Once it has
+# run, `apt upgrade` keeps Spotify current. See mise.spotify.toml.
+
+set -euo pipefail
+
+case "${1:-}" in
+  ''|--dry-run) ;;
+  *) echo "usage: spotify:install [--dry-run]" >&2; exit 2 ;;
+esac
+
+spotify() { mise -C "$HOME/code/dotfiles" -E spotify bootstrap "$@"; }
+
+# Files first: an existing spotify.list entry would stop apt from reading any source.
+spotify files apply --yes "$@"
+spotify packages apply --yes "$@" apt:spotify-client
+# `apply` leaves an installed package at its old version.
+spotify packages upgrade --yes "$@" apt:spotify-client
+
+[ -n "${1:-}" ] || dpkg-query -W spotify-client

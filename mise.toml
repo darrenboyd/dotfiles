@@ -92,7 +92,7 @@ components = "main"
 key = "https://ngrok-agent.s3.amazonaws.com/ngrok.asc"
 fingerprint = "F0271FCF712CF2E39901F1A30E61D3BBAAEE37FE"
 
-# Not here: Slack is on demand (mise.slack.toml); Zoom has no apt source, so install its .deb by hand.
+# Not here: Slack and Spotify are on demand (mise.slack.toml, mise.spotify.toml); Zoom has no apt source, so install its .deb by hand.
 [bootstrap.packages]
 # From the sources above
 "apt:claude-desktop" = "latest"

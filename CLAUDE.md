@@ -21,6 +21,7 @@ dotrun herdr:install             # install Herdr (herdr-app and hc) if missing; 
 dotrun kitty:install             # install kitty and its launcher; add --update for the latest
 dotrun fonts:install             # install the Nerd Font kitty uses (pinned version and checksum)
 dotrun slack:install             # install or update Slack, on demand only (not in bootstrap); needs sudo
+dotrun spotify:install           # install or update Spotify, on demand only (not in bootstrap); needs sudo
 DOT_CHECK_PROFILE=container dotrun dot:check   # skip machine-specific checks (Postgres env)
 mise -C ~/code/dotfiles x -- gitleaks dir <path> --redact   # secret scan a path
 ```

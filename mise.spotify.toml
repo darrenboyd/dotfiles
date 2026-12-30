@@ -1,0 +1,29 @@
+# Spotify, on demand only: `dotrun spotify:install` loads this file with `-E spotify`.
+# A normal `mise bootstrap` ignores it. Don't add "spotify" to miserc.local.toml.
+
+# Spotify replaces its signing key about once a year; this one expires 2027-02-14.
+# When apt reports a missing or expired key, take the new key's URL from
+# https://www.spotify.com/download/linux/ and update both lines.
+[bootstrap.apt.sources.spotify]
+uris = "https://repository.spotify.com"
+suites = "stable"
+components = "non-free"
+architectures = "amd64"
+key = "https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc"
+fingerprint = "E1096BCBFF6D418796DE78515384CE82BA52C83A"
+
+# The package adds its own entry for the same repository, without our key, unless
+# this file exists. Apt would then refuse to read any source ("Conflicting values
+# set for option Signed-By"), so keep it here with nothing in it.
+[bootstrap.files."/etc/apt/sources.list.d/spotify.list"]
+content = """
+# Left empty on purpose, so Spotify's package doesn't add its own entry.
+# The repository is in the .sources file next to this one.
+"""
+owner = "root"
+group = "root"
+mode = "0644"
+phase = "pre-packages"
+
+[bootstrap.packages]
+"apt:spotify-client" = "latest"

@@ -24,6 +24,8 @@ df-mise-run slack:install          # install or update Slack, on demand only (no
 df-mise-run spotify:install        # install or update Spotify, on demand only (not in bootstrap); needs sudo
 DOT_CHECK_PROFILE=container df-mise-run dot:check   # skip machine-specific checks (Postgres env)
 mise -C ~/code/dotfiles x -- gitleaks dir <path> --redact   # secret scan a path
+df-changes                         # read-only: what needs saving, applying, committing or pushing
+df-save                            # copy files edited on this machine into the repo, unstaged; shows the diff
 df-outdated                        # what can be updated on this machine, and pinned versions that are behind
 df-update-all                      # update everything that is not pinned; needs sudo
 df-mise-help                       # how mise tracks versions, and the commands to change them
@@ -55,7 +57,7 @@ Each machine has its own checkout at `~/code/dotfiles`; git is the only sync bet
 - `df-mise-dot`, `df-mise-run` and `mise bootstrap` only affect the machine they run on, so passing checks
   here say nothing about the others. Check which one you're on with `hostname -s`.
 - **Start:** `git pull --ff-only`, then `df-mise-dot status`. Before `df-mise-dot apply`, pull back any edits made
-  directly to copy-mode files (`df-mise-dot add --local --changed`).
+  directly to copy-mode files (`df-changes` lists them, `df-save` saves them).
 - **Finish:** run the checks, then commit and push. On each other machine: pull, `df-mise-dot apply`, and
   run the checks again. Pulled edits to symlinked files are live immediately; copy-mode files and
   new `[dotfiles]` entries need the `df-mise-dot apply`.
@@ -72,8 +74,12 @@ Each machine has its own checkout at `~/code/dotfiles`; git is the only sync bet
   in this repo. Default mode is a symlink; `mode = "copy"` is used where a tool
   rewrites its own file (`config/gh/config.yml`, `config/mise/config.toml`, and the
   default-terminal files `config/cosmic/system_actions` and `config/xdg-terminals.list`). For
-  copy-mode files, edits on the machine must be pulled back with `df-mise-dot add --local --changed`, and
-  edits in the repo need `df-mise-dot apply`.
+  copy-mode files, edits on the machine must be pulled back with `df-save`, and edits in the repo need
+  `df-mise-dot apply`.
+- **`df-changes` and `df-save`** also cover the folders listed in the optional, untracked
+  `~/.config/dotfiles/repos.local`. They compare a changed copy with the repo's git history to tell
+  which side is newer, because git sets file times when it pulls. `mise dot add --changed` doesn't
+  check, and would save an out-of-date copy over a pulled edit.
 - **Never use plain `mise dot add`**: it writes to the global config and `~/.dotfiles`. Always
   `df-mise-dot add --local --source config/<app> ~/.config/<app>`.
 - **`df-mise-dot add` re-sorts `[dotfiles]` alphabetically.** Keep the table sorted and only put comments

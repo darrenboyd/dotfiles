@@ -29,7 +29,7 @@ CHANGE
 
 SHARE A GLOBAL CHANGE
 
-  Here:             df-mise-dot add --local --changed
+  Here:             df-save
                     then commit and push dotfiles
   Other machines:   pull dotfiles, then
                     df-mise-dot apply

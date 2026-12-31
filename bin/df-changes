@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Show dotfile changes on this machine that still need saving, applying, committing or pushing.
+# Changes nothing and doesn't use the network. df-save does the saving.
+#   df-changes [--porcelain]     --porcelain prints files only: action, repo, file, source (tabs)
+#
+# Always covers dotfiles. ~/.config/dotfiles/repos.local adds other folders that have a mise.toml
+# with [dotfiles] entries: one path per line, ~ allowed, # for comments.
+
+set -uo pipefail
+
+case "${1:-}" in
+  ''|--porcelain) ;;
+  *) echo "usage: df-changes [--porcelain]" >&2; exit 2 ;;
+esac
+porcelain="${1:-}"
+
+REPOS_LOCAL="$HOME/.config/dotfiles/repos.local"
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+failed=0
+
+expand() { printf '%s\n' "${1/#\~/$HOME}"; }
+shorten() { printf '%s\n' "${1/#"$HOME"\//\~/}"; }
+
+repos() {
+  echo "$HOME/code/dotfiles"
+  [ -r "$REPOS_LOCAL" ] || return 0
+  sed 's/[[:space:]]*#.*//; s/^[[:space:]]*//; s/[[:space:]]*$//' "$REPOS_LOCAL" | grep . |
+    while IFS= read -r line; do expand "$line"; done
+}
+
+# Is the live file ($2) the same as any committed version of its source ($1)?
+in_history() {
+  local dir name want commit
+  dir="$(dirname "$1")" name="$(basename "$1")"
+  want="$(git -C "$dir" hash-object --no-filters "$2")" || return 1
+  while read -r commit; do
+    [ "$(git -C "$dir" rev-parse -q --verify "$commit:./$name" 2>/dev/null)" = "$want" ] && return 0
+  done < <(git -C "$dir" log --format=%H -- "$name" 2>/dev/null)
+  return 1
+}
+
+# What to do about a file that isn't in its applied state: save, apply or check.
+# File times can't decide this alone, because git sets them when it pulls. An old committed version
+# means the repo moved ahead, unless the file was written after the repo's copy: that could be a
+# setting switched back by hand.
+action() {
+  local mode="$1" live="$2" source="$3"
+  if [ ! -e "$live" ] && [ ! -L "$live" ]; then echo apply
+  elif [ "$mode" != copy ] || [ ! -f "$live" ] || [ ! -f "$source" ]; then echo check
+  elif ! in_history "$source" "$live"; then echo save
+  elif [ "$live" -nt "$source" ]; then echo check
+  else echo apply; fi
+}
+
+# action, repo, file, source for each file in a repo that needs attention
+files() {
+  local repo="$1" json target source mode live
+  json="$("$MISE" -C "$repo" dot status --json 2>/dev/null)" && [ -n "$json" ] || return 1
+  while IFS=$'\t' read -r target source mode; do
+    live="$(expand "$target")" source="$(expand "$source")"
+    printf '%s\t%s\t%s\t%s\n' "$(action "$mode" "$live" "$source")" "$repo" "$live" "$source"
+  done < <(jq -r '.files[] | select(.state != "applied") | [.target, .source // "-", .mode] | @tsv' <<<"$json")
+}
+
+describe() {
+  case "$1" in
+    save) echo "edited here; run df-save" ;;
+    apply)
+      if [ -e "$3" ]; then printf 'the repo is newer'; else printf 'not in place'; fi
+      echo "; run: mise -C $(shorten "$2") dot apply" ;;
+    check) echo "can't tell which side is right; compare with $(shorten "$4")" ;;
+  esac
+}
+
+while IFS= read -r repo; do
+  if [ ! -d "$repo" ]; then
+    [ -n "$porcelain" ] || printf '%s\n  not on this machine\n' "$(shorten "$repo")"
+    continue
+  fi
+  if ! found="$(files "$repo")"; then
+    echo "df-changes: couldn't read the files declared in $(shorten "$repo")" >&2
+    failed=1
+    continue
+  fi
+  if [ -n "$porcelain" ]; then
+    [ -z "$found" ] || printf '%s\n' "$found"
+    continue
+  fi
+
+  lines=""
+  if [ -n "$found" ]; then
+    while IFS=$'\t' read -r act dir live source; do
+      lines+="$(printf '  %-10s %s  (%s)' "$act" "$(shorten "$live")" "$(describe "$act" "$dir" "$live" "$source")")"$'\n'
+    done <<<"$found"
+  fi
+  # Only this folder's changes: the rest of its git repo may have nothing to do with dotfiles.
+  while IFS= read -r line; do
+    lines+="$(printf '  %-10s %s' commit "${line:3}")"$'\n'
+  done < <(git -C "$repo" status --porcelain -- .)
+  while IFS= read -r line; do
+    lines+="$(printf '  %-10s %s' push "$line")"$'\n'
+  done < <(git -C "$repo" log --format='%h %s' '@{upstream}..HEAD' -- . 2>/dev/null)
+
+  shorten "$repo"
+  printf '%s' "${lines:-  clean
+}"
+done < <(repos)
+
+exit "$failed"

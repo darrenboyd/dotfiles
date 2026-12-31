@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Copy dotfiles edited on this machine back into their repos, and show what changed.
+# Never stages or commits. df-changes lists what needs saving.
+#   df-save              save every file df-changes marks "save"
+#   df-save <file>...    save only these, including ones marked "check" or "apply"
+
+set -uo pipefail
+
+case "${1:-}" in
+  -*) echo "usage: df-save [file...]" >&2; exit 2 ;;
+esac
+
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+BACKUPS="$HOME/.local/state/dotfiles/df-save"
+shorten() { printf '%s\n' "${1/#"$HOME"\//\~/}"; }
+
+changes="$("$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/df-changes" --porcelain)"
+failed=$?
+
+if [ $# -gt 0 ]; then
+  chosen=""
+  for file in "$@"; do
+    path="$(realpath -s "$file")"
+    row="$(awk -F'\t' -v path="$path" '$3 == path' <<<"$changes")"
+    if [ -z "$row" ]; then
+      echo "df-save: $file has nothing to save" >&2
+      failed=1
+    else
+      chosen+="$row"$'\n'
+    fi
+  done
+else
+  chosen="$(awk -F'\t' '$1 == "save"' <<<"$changes")"
+  awk -F'\t' '$1 == "check" || $1 == "apply" { print $3 }' <<<"$changes" |
+    while IFS= read -r skipped; do echo "Left alone: $(shorten "$skipped") (see df-changes)"; done
+fi
+
+saved=0
+while IFS=$'\t' read -r _ repo live source; do
+  [ -n "$live" ] || continue
+  if [ ! -f "$live" ] || [ -L "$live" ] || [ ! -f "$source" ]; then
+    echo "df-save: can only save a plain file, not $(shorten "$live")" >&2
+    failed=1
+    continue
+  fi
+  dir="$(dirname "$source")"
+  # Uncommitted edits to the repo's copy aren't in git yet, so keep them.
+  if [ -n "$(git -C "$dir" status --porcelain -- "$source")" ]; then
+    backup="$BACKUPS/$(basename "$source").$(date +%Y%m%d-%H%M%S)"
+    if ! { mkdir -p "$BACKUPS" && cp -p "$source" "$backup"; }; then
+      echo "df-save: couldn't back up $(shorten "$source"), so didn't save over it" >&2
+      failed=1
+      continue
+    fi
+    echo "The repo's copy had uncommitted changes; kept it in $(shorten "$backup")"
+  fi
+  if ! out="$("$MISE" -C "$repo" dot add --local --yes "$live" 2>&1)" || ! cmp -s "$live" "$source"; then
+    printf '%s\n' "$out" "df-save: couldn't save $(shorten "$live")" >&2
+    failed=1
+    continue
+  fi
+  saved=$((saved + 1))
+  echo "Saved $(shorten "$live") to $(shorten "$source")"
+  git -C "$dir" --no-pager diff -- "$source"
+done <<<"$chosen"
+
+if [ "$saved" -gt 0 ]; then
+  echo
+  echo "Not committed. Review the changes above, then commit and push."
+elif [ "$failed" -eq 0 ]; then
+  echo "Nothing to save."
+fi
+exit "$failed"

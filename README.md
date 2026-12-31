@@ -20,6 +20,8 @@ and deal with each conflict it lists. Open a new terminal afterwards.
 
     df-outdated              # what can be updated, and pinned versions that are behind
     df-update-all            # update everything that isn't pinned
+    df-changes               # dotfile changes to save, apply, commit or push
+    df-save                  # copy files edited on this machine back into the repo
     df-mise-dot status       # what's applied
     df-mise-dot add --local --source config/<app> ~/.config/<app>   # adopt a config
     df-mise-run doctor       # drift: undecided configs, stray scripts, secrets

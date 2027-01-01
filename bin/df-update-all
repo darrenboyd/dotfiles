@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Update everything on this machine that isn't pinned: apt, Flatpak, mise and its tools, kitty, AWS CLI.
+# Update everything on this machine that isn't pinned: apt, Flatpak, mise and its tools, kitty.
 # A failed step doesn't stop the rest. Ends with the pinned versions that have fallen behind.
 #   df-update-all [-y]     -y answers yes to apt and Flatpak
 
@@ -42,7 +42,6 @@ step "mise" "$MISE" self-update --yes
 # From ~, so only the global tools move, not a project's.
 step "mise tools" "$MISE" -C "$HOME" upgrade
 if [ -x "$HOME/.local/kitty.app/bin/kitty" ]; then step "kitty" update_kitty; fi
-if [ -d "$HOME/.local/aws-cli" ]; then step "AWS CLI" "$REPO/bin/aws-cli-update"; fi
 
 echo
 "$REPO/bin/df-outdated" --pinned

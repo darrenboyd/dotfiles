@@ -61,15 +61,6 @@ check_kitty() {
   [ "$have" = "$latest" ] || echo "  kitty  $have -> $latest"
 }
 
-check_aws() {
-  local aws="$HOME/.local/bin/aws" have latest
-  [ -x "$aws" ] && [ -d "$HOME/.local/aws-cli" ] || return
-  have="$("$aws" --version | sed 's|^aws-cli/\([^ ]*\).*|\1|')"
-  latest="$(fetch https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst | grep -m1 -xE '[0-9]+\.[0-9]+\.[0-9]+')"
-  [ -n "$latest" ] || { unknown; return; }
-  [ "$have" = "$latest" ] || echo "  aws  $have -> $latest"
-}
-
 # Versions fixed in the global mise config, and the font fixed in its install task.
 check_pinned() {
   local out name have latest major series
@@ -104,7 +95,7 @@ section() {
 }
 
 checks=(pinned)
-[ "${1:-}" = --pinned ] || checks+=(apt flatpak mise tools kitty aws)
+[ "${1:-}" = --pinned ] || checks+=(apt flatpak mise tools kitty)
 for c in "${checks[@]}"; do "check_$c" >"$tmp/$c" 2>/dev/null & done
 wait
 
@@ -117,8 +108,7 @@ if [ "${1:-}" != --pinned ]; then
   section flatpak Flatpak
   cat "$tmp/mise" "$tmp/tools" >"$tmp/all_mise"
   section all_mise "mise and its tools"
-  cat "$tmp/kitty" "$tmp/aws" >"$tmp/other"
-  section other "Other"
+  section kitty "Other"
   echo
 fi
 
